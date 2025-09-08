@@ -357,7 +357,7 @@
       position:absolute; left:50%; top:50%; transform: translate(-50%, -50%);
       padding:6px 12px; border:1px solid var(--mix-70); border-radius:999px;
       background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.72));
-      box-shadow: var(--shadow);
+      box-shadow:var(--shadow);
       font-weight:900; color:var(--fg-soft); letter-spacing:.02em;
       text-transform: uppercase; font-size:.82rem;
     }
@@ -782,13 +782,13 @@
   <script>
     /* ====== DATA ====== */
     const RAW_TLDR = `TLDR
-• daily IRL is a single GLOBAL push (08:00–18:00 school‑local). tapping opens a server‑authoritative 2‑minute window. if not posted: feed blurs. if posted: camera locked. feed = newest→oldest.
-• kill leaderboard & heat; use STREAKS (daily post increments; miss resets to 0).
-• notifications: in‑app inbox + push for follow_created & video_reaction_created. supports read/unread and 5‑min dedupe.
+• daily IRL is a single GLOBAL push (08:00–18:00 school‑local). tapping the push opens a server‑controlled 2‑minute window with a visible countdown on the camera. if not posted: feed blurs. if posted: camera locks. feed = newest→oldest.
+• kill leaderboard & heat; use STREAKS (each day you post = +1; skip = reset to 0).
+• notifications: push + in‑app inbox for follow_created & video_reaction_created; read/unread; 5‑min dedupe.
 • performance/offline: cold start <2.5s p75; jank <10% p90; offline queue with resumable uploads & backoff.
-• video: capture 1080p@30 h.264; ABR playback (480/720/1080); chunked resumable uploads. smooth scroll while uploading.
-• search & names: separate username/first/last; fuzzy search across all.
-• follow & counters: idempotent follow/unfollow; real‑time follower/following; unique views per viewerId+postId per 24h.
+• video: capture 1080p@30 h.264 + AAC; ABR playback (480/720/1080); chunked resumable uploads. scrolling stays smooth during uploads.
+• search & names: separate username/first/last; fuzzy search across all with sensible ranking.
+• follow & counters: idempotent follow/unfollow; near‑real‑time follower/following; unique views per viewerId+postId per 24h.
 • analytics: batch POST events (DAU/MAU, D1/D7/D30, growth, session frequency) to irl.alcax.com with schema + auth.
 • cleanup: remove leaderboard, trending, astrology; feed=home; search tab; faster onboarding; upload banners; gate with code "BOBA" (server‑enforced).
 • bottom line: Tier‑1 (daily IRL, video quality, perf/offline, notifications, follow/counters) must pass acceptance tests before payment.`;
@@ -798,37 +798,41 @@
     const ITEMS = [
       /* === Tier 1 === */
       { id:"daily-irl", tier:1, order:1, title:"Daily IRL — Global Window",
-        action:`ONE global push per day between 08:00–18:00 in the SCHOOL’S TIME ZONE (server stores tz per schoolId). Tapping the push opens camera with a SERVER‑AUTHORITATIVE 120s countdown (GET /v1/irl/window → {startAt,endAt}). If user hasn’t posted: blur home feed and disable actions except record. If already posted: camera route returns 403 IRL_WINDOW_CONSUMED and UI shows 'already posted'. Feed is strictly newest→oldest.`,
+        action:`Send exactly one push per day between 08:00–18:00 in the school’s local timezone. Tapping the push opens a server‑controlled 2‑minute posting window with a visible countdown on the camera. If the user hasn’t posted yet, blur and disable the home feed until they post or the window ends. If they already posted, the camera is locked for the rest of the day with a clear “IRL done for today” message. The feed sorts newest→oldest.`,
         bullets:[
           "Single global push (08:00–18:00 school‑local)",
-          "Server‑authoritative 120s window",
-          "Blur feed until post submitted",
+          "Visible 120s countdown on camera",
+          "Blur feed until a post is submitted",
           "Lock camera after posting",
           "Feed sorted newest→oldest"
         ],
         summary:"Daily IRL moment behavior (global sync).",
         icon:"timer", tags:["core","timed"], duration:"2–3d",
-        links:[ L("Daily IRL — Spec", "#TODO-daily-irl-spec"),
-                L("Daily IRL — UX Mock", "#TODO-daily-irl-ux") ] },
+        links:[
+          L("Original notes — Daily IRL (set 1)","https://chatgpt.com/share/68b886aa-06b0-8009-89d3-1b2685134cbf"),
+          L("Original notes — Daily IRL (set 2)","https://chatgpt.com/share/68b89f7b-0dd8-8009-bb6a-692a780a0242")
+        ] },
 
       { id:"video-quality", tier:1, order:2, title:"Video Quality for Posts & Reactions",
-        action:`Capture 1080p@30 h.264 High; keyframe 2s; target 5–6 Mbps; audio AAC‑LC 44.1kHz. Upload resumable in 5–8MB chunks with exponential backoff. Playback via HLS (480/720/1080) with ABR. Scrolling remains smooth during concurrent uploads.`,
-        bullets:["High‑quality capture/upload/playback","Works offline cleanly","Smooth scrolling during uploads"],
+        action:`Upgrade capture, upload, and playback to social‑app quality. Capture at 1080p/30 (H.264 High, keyframe 2s, 5–6 Mbps) with AAC‑LC audio. Support offline capture and resumable, chunked uploads with backoff. Playback via HLS with 480/720/1080 renditions and adaptive bitrate. Scrolling stays smooth while uploads or processing run.`,
+        bullets:["High‑quality capture/upload/playback","Offline capture with resumable upload","Smooth scrolling during uploads"],
         summary:"Raise media to social‑grade.",
         icon:"video", tags:["media","quality"], duration:"3–5d",
-        links:[ L("Video Quality Notes", "#TODO-video-quality-notes") ] },
+        links:[ L("Original notes — Video quality","https://chatgpt.com/share/68ba04bb-848c-8009-b191-d74c262fb7fa") ] },
 
       { id:"performance", tier:1, order:3, title:"Optimize the Important Pages (Perf & Offline)",
-        action:`As you said Chirag, we need to ensure every page loads very fast even if hundreds of users are using the app at the same time or if they’re not connected to the internet.`,
-        bullets:["Fast loads under heavy usage","Graceful offline behavior","Caching, skeletons, pagination that scales"],
+        action:`Make key screens feel instant and resilient under load: home feed, profile, camera, notifications, search. Add skeletons, efficient pagination with server cursors, smart caching, and a robust offline queue for posts/reactions (retry with exponential backoff). Targets: cold start <2.5s p75; minimal jank on the specified device matrix.`,
+        bullets:["Fast loads under heavy usage","Graceful offline behavior","Skeletons, caching, cursor‑based pagination"],
         summary:"Speed + reliability baseline.",
         icon:"gauge", tags:["non‑functional","quality"], duration:"2–3d",
-        links:[ L("Perf – A","#TODO-perf-a"),
-                L("Perf – B","#TODO-perf-b"),
-                L("Perf – C","#TODO-perf-c") ] },
+        links:[
+          L("Original notes — Perf A","https://chatgpt.com/share/68b8879e-262c-8009-830d-6ed9b66b155b"),
+          L("Original notes — Perf B","https://chatgpt.com/share/68b889d6-df80-8009-ac07-d9b14563a18d"),
+          L("Original notes — Perf C","https://chatgpt.com/share/68b889e4-1f34-8009-8629-c7a72e16d039")
+        ] },
 
       { id:"notifications", tier:1, order:4, title:"Notifications & Notification Page",
-        action:`Inbox + push notifications for events: follow_created, video_reaction_created. 5‑minute duplicate suppression. Read/unread states persisted server‑side; cursor‑based pagination.`,
+        action:`Wire up push + in‑app inbox for two events: new follower and video reaction. Show read/unread states, paginate with stable cursors, and suppress duplicates within a 5‑minute window. The notifications tab must load quickly and never get stuck with an empty state when data exists.`,
         bullets:[
           "Events: follow_created, video_reaction_created",
           "Push + in‑app inbox with read/unread",
@@ -836,102 +840,96 @@
         ],
         summary:"Make notifications function end‑to‑end.",
         icon:"bell", tags:["core"], duration:"1–2d",
-        links:[ L("Notifications Spec","#TODO-notifications-spec") ] },
+        links:[ L("Original notes — Notifications","https://chatgpt.com/share/68b9fcba-0bc4-8009-b21e-e66f4f72ab34") ] },
 
       { id:"follow", tier:1, order:5, title:"Follower/Following Count + Logic, Post Count, View Count",
-        action:`Follow is idempotent. Follow→button flips to Unfollow immediately (optimistic), server confirms and reconciles. Follower/following counters update in ~1s. Unique view count = one per viewerId per postId per 24h. Send follow notification on success.`,
+        action:`Follow/unfollow must be idempotent. Tapping Follow flips to Unfollow immediately (optimistic), then reconciles with the server. Update follower/following counters within ~1s across profile and cards. Count unique views per (viewerId, postId) per 24h. Send a follow notification on success. Ensure post counts and view counts are accurate and consistent.`,
         bullets:[
-          "Idempotent follow/unfollow",
-          "Real‑time counters (~1s)",
+          "Idempotent follow/unfollow with optimistic UI",
+          "Real‑time counters (~1s) on profile & cards",
           "Unique views per viewerId+postId per 24h",
-          "Notify on follow"
+          "Send follow notification"
         ],
         summary:"Social graph correctness.",
         icon:"userPlus", tags:["social"], duration:"1–2d",
-        links:[ L("Follow/View Spec","#TODO-follow-view-spec") ] },
+        links:[ L("Original notes — Follow/View logic","https://chatgpt.com/share/68b9fb81-0628-8009-a0d2-feb6911f800d") ] },
 
       /* === Tier 2 === */
       { id:"streaks", tier:2, order:6, title:"No Leaderboard or Heat → Use Streaks",
-        action:`Change: Hide the leaderboard page and remove the heat feature, instead we’re going to stick to using Streaks.
-
-What’s Streaks: Essentially, every day you post back to back, your streak goes up just like in Snapchat, but if you miss a day, then your streak restarts back to zero.`,
+        action:`Remove the leaderboard and heat features. Add Streaks: each day a user posts, their streak increases by +1; skipping a day resets it to 0. Show the streak on profile and, where relevant, on feed cards. Persist server‑side and do not allow backdating or manual edits.`,
         bullets:["Hide leaderboard","Remove heat feature","Daily streak increments; reset on miss"],
         summary:"Simplify and reward consistency.",
         icon:"flame", tags:["core","simplicity"], duration:"1–2d",
-        links:[ L("Streaks Spec","#TODO-streaks-spec") ] },
+        links:[ L("Original notes — Streaks","https://chatgpt.com/share/68b7e388-3310-8009-b55d-d62259ee0f9a") ] },
 
       { id:"search", tier:2, order:7, title:"Smart Search + First/Last Name",
-        action:`Separate profile fields: username, firstName, lastName. Search endpoint performs fuzzy matching (typo‑tolerant) across all three with ranking by (exact > prefix > fuzzy), mutual‑follow boost, recent activity boost.`,
+        action:`Split profile fields into username, firstName, lastName. Implement a typo‑tolerant search across all three with sensible ranking: exact match first, then prefix, then fuzzy; add boosts for mutual follows and recent activity.`,
         bullets:[
           "Separate username / first / last fields",
           "Fuzzy search across all three",
-          "Ranking: exact>prefix>fuzzy; social/activity boosts"
+          "Ranking: exact > prefix > fuzzy; social/activity boosts"
         ],
         summary:"Find people fast, correctly.",
         icon:"search", tags:["search"], duration:"1–2d",
-        links:[ L("Search Spec","#TODO-search-spec") ] },
+        links:[ L("Original notes — Smart Search","https://chatgpt.com/share/68b8a2c6-2284-8009-a639-a902f2cc9517") ] },
 
       { id:"video-page", tier:2, order:8, title:"New Video Page View",
-        action:`New video page layout and change where captions get shown (as shown in the image).`,
-        bullets:["Apply new layout","Move captions per mock","Keep gestures working"],
+        action:`Implement the new video layout from the mock: move captions to the specified area (not covering the video), keep existing gestures and action buttons working, and ensure the layout performs well across iOS/Android screen sizes.`,
+        bullets:["Apply new layout","Move captions per mock","Keep gestures/actions working"],
         summary:"Improve the content view.",
         icon:"film", tags:["UI"], duration:"1–2d",
-        links:[ L("Layout Doc","https://docs.google.com/document/d/18njHZROkWPnC0ZLdBFCE2tOVSxfsMNw264s1hZTqCUU/edit?usp=sharing"),
-                L("Card Deck Code","#TODO-card-deck-code") ] },
+        links:[
+          L("Layout Doc (mock)","https://docs.google.com/document/d/18njHZROkWPnC0ZLdBFCE2tOVSxfsMNw264s1hZTqCUU/edit?usp=sharing"),
+          L("Original notes — Video page ref","https://chatgpt.com/share/68b89c4a-7164-8009-b55e-f22f90819f1e")
+        ] },
 
       { id:"analytics", tier:2, order:9, title:"Metrics to Send to Dashboard",
-        action:`Display these metrics as a dashboard to the irl.alcax.com website.
-Track DAU/MAU ratio, Retention (D1, D7, D30), Growth rate, Session Frequency (how long users spend on the app every time they visit).`,
+        action:`Send aggregated product metrics to irl.alcax.com: DAU/MAU ratio, retention (D1, D7, D30), growth rate, and session duration/frequency. Use the provided analytics schema and batch policy for transport.`,
         bullets:["DAU/MAU","D1/D7/D30 retention","Growth rate","Session frequency"],
         summary:"Operator/investor visibility.",
         icon:"barChart3", tags:["analytics"], duration:"1–2d",
-        links:[ L("Metrics Spec","#TODO-metrics-spec") ] },
+        links:[ L("Original notes — Metrics","https://chatgpt.com/share/68ba012e-95f0-8009-9037-55e2e916978d") ] },
 
       /* === Tier 3 === */
       { id:"profile-page", tier:3, order:10, title:"Profile Pages",
-        action:`Profile pages:
-• sort posts from newest to oldest
-• get rid of saved posts page
-• make sure profile pages load fast`,
+        action:`Update profiles to: (1) sort posts newest→oldest, (2) remove the Saved tab, (3) load quickly with skeletons and efficient pagination.`,
         bullets:["Newest→oldest","Remove saved posts","Fast profile load"],
         summary:"Cleaner, faster profiles.",
         icon:"check", tags:["polish"], duration:"0.5–1d" },
 
       { id:"remove-extras", tier:3, order:11, title:"Remove Extra Pages/Features",
-        action:`Easier Tasks:
-• Remove leaderboard and trending pages.
-• Remove astrology feature.`,
+        action:`Remove the leaderboard page, trending page, and astrology feature.`,
         bullets:["Remove leaderboard","Remove trending","Remove astrology"],
         summary:"Reduce distractions.",
         icon:"broom", tags:["cleanup"], duration:"0.5–1d" },
 
       { id:"feed-home-search-tab", tier:3, order:12, title:"Navigation Tweaks",
-        action:`Make the video feed the home page and the search page a separate icon.`,
+        action:`Set the video feed as the Home tab. Give Search its own tab/icon.`,
         bullets:["Feed = Home","Search = its own tab/icon"],
         summary:"Logical IA for onboarding.",
         icon:"check", tags:["ia"], duration:"0.5–1d" },
 
       { id:"faster-onboarding", tier:3, order:13, title:"Speed Up Onboarding",
-        action:`Speed up onboarding screen load times.`,
-        bullets:["Faster bundles","Prefetch critical assets","Cache warmup"],
+        action:`Reduce bundle size, prefetch critical assets, and warm the cache so onboarding screens render faster.`,
+        bullets:["Smaller bundles","Prefetch critical assets","Cache warm‑up"],
         summary:"Reduce signup drop‑off.",
         icon:"gauge", tags:["perf"], duration:"0.5–1d" },
 
       { id:"upload-banners", tier:3, order:14, title:"Upload Feedback Banners",
-        action:`Show a banner after posting a reaction or IRL like "Successfully uploaded" or "Error".`,
-        bullets:["Success banner","Error banner","No double toasts"],
+        action:`After a user posts an IRL or a reaction, show a clear banner: “Successfully uploaded” or “Upload failed — try again.” Avoid duplicate toasts.`,
+        bullets:["Success banner","Error banner","No duplicate toasts"],
         summary:"Clear feedback builds trust.",
         icon:"check", tags:["polish"], duration:"0.5–1d" },
 
       { id:"gate-boba", tier:3, order:15, title:"Access Gate 'BOBA'",
-        action:`Users need to enter the code BOBA.`,
+        action:`Require invite code “BOBA” on sign‑up/sign‑in. Enforce server‑side with rate‑limits and an admin override for testers.`,
         bullets:["Gate sign‑in/sign‑up with code","Server‑enforced + rate‑limited","Admin override for testers"],
         summary:"Controlled pilot access.",
         icon:"lock", tags:["security"], duration:"0.5–1d" },
 
       /* === Tier 4 === */
       { id:"misc-ui", tier:4, order:16, title:"Miscellaneous UI Tweaks & Polishing",
-        action:`Minor visual or layout adjustments beyond the list above.`,
+        action:`Small visual and copy refinements not covered elsewhere (icons, spacing, microcopy). Do after stability.`,
         bullets:["Iconography nits","Microcopy polish","Contrast/spacing passes"],
         summary:"Nice‑to‑haves after stability.",
         icon:"film", tags:["polish"], duration:"—" },
