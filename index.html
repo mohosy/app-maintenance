@@ -364,7 +364,7 @@
     /* ===== Upgraded progress ===== */
     .progress-pill{
       display:flex; align-items:center; gap:12px; border:1px solid var(--mix-70); background:linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.72));
-      height:44px; padding:8px 12px; border-radius:14px; box-shadow:var(--shadow);
+      height:44px; padding:8px 12px; border-radius:14px; box-shadow: var(--shadow);
       transform: translate(calc(var(--mx) * 2px), calc(var(--my) * 2px));
       transition: transform 280ms var(--transition);
     }
@@ -486,7 +486,7 @@
       .hero, .progress-pill, .preview-card{ transform:none !important }
     }
     @media print{
-      #aurora, #grain, #pointer-glow, #cursor, header .btn, #toast, #fsOverlay{ display:none !important }
+      #aurora, #grain, #pointer-glow, #cursor, header .btn, #toast, #fsOverlay, #stickyPager{ display:none !important }
       header{ position:static; border-bottom:1px solid #ddd }
       body{ background:#fff !important; color:#000 !important }
       .tile, .panel, .hero, .strip, .preview-card{ box-shadow:none !important; backdrop-filter:none !important; background:#fff !important; border:1px solid #ddd !important }
@@ -496,6 +496,33 @@
       .contract h3, .panel h3 { page-break-after: avoid; }
       .panel { break-inside: avoid; }
     }
+
+    /* ===== editable References controls ===== */
+    .ref-controls{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px }
+    .input{
+      appearance:none; border:1px solid var(--mix-70); background:var(--bg-elev); color:var(--fg);
+      padding:10px 12px; border-radius:12px; font-size:.95rem; min-width:0;
+    }
+    .input.url{ flex:2 1 260px }
+    .input.label{ flex:1 1 200px }
+    .link-wrap{ position:relative }
+
+    /* ===== Sticky pager (clear that there's a page 2) ===== */
+    .sticky-pager{
+      position:fixed; left:50%; transform:translateX(-50%); bottom:12px; z-index:80;
+      display:flex; align-items:center; gap:10px; padding:8px 10px;
+      border:1px solid var(--mix-70); border-radius:999px;
+      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.80));
+      box-shadow: var(--shadow);
+    }
+    .sp-dots{ display:flex; align-items:center; gap:6px }
+    .page-dot{ width:8px; height:8px; border-radius:999px; background: var(--mix-70); opacity:.6 }
+    .page-dot.active{ opacity:1; background: linear-gradient(135deg, var(--rose), var(--fuchsia)); box-shadow: 0 0 0 2px rgba(192,132,252,.25) }
+    .sticky-pager .label{ font-weight:900; color:var(--fg-soft); font-size:.9rem }
+    .sticky-pager .btn{ height:36px }
+    @keyframes pagerNudge{ 0%,100%{ box-shadow: var(--shadow) } 50%{ box-shadow: 0 0 0 8px rgba(244,63,94,.15), var(--shadow-hover) } }
+    .sticky-pager .nudge{ animation: pagerNudge 1.6s ease-in-out 2 }
+    .modal-open #stickyPager{ display:none }
   </style>
 </head>
 <body>
@@ -881,6 +908,17 @@
     </div>
   </main>
 
+  <!-- Sticky pager (always visible hint that there’s a second page) -->
+  <div id="stickyPager" class="sticky-pager" aria-label="Page navigation">
+    <div class="sp-dots" aria-hidden="true">
+      <span class="page-dot" data-dot="1"></span>
+      <span class="page-dot" data-dot="2"></span>
+    </div>
+    <span id="stickyLabel" class="label">Page 1/2</span>
+    <button id="spPrev" class="btn btn-ghost">← Back</button>
+    <button id="spNext" class="btn btn-grad">Next →</button>
+  </div>
+
   <!-- Fullscreen Overlay -->
   <div id="fsOverlay" class="fs-overlay" role="dialog" aria-modal="true" aria-labelledby="fsTitle" hidden>
     <div class="fs-card" id="fsCard">
@@ -1094,18 +1132,60 @@
     const getState = id=>{ try{ return JSON.parse(localStorage.getItem(keyFor(id))||'{}'); }catch{ return {}; } };
     const setState = (id,obj)=>{ try{ localStorage.setItem(keyFor(id), JSON.stringify(obj)); }catch{} };
 
+    /* === Refs persistence (localStorage) === */
+    const refsKey = (id)=>`irl_refs_${id}`;
+    function getRefsState(id){
+      try{
+        const raw = JSON.parse(localStorage.getItem(refsKey(id))||'{}');
+        return { added: Array.isArray(raw.added)? raw.added : [], removed: Array.isArray(raw.removed)? raw.removed : [] };
+      }catch{ return {added:[], removed:[]}; }
+    }
+    function saveRefsState(id, st){ try{ localStorage.setItem(refsKey(id), JSON.stringify(st||{added:[],removed:[]})); }catch{} }
+    function hasAnyRefsState(id){
+      const st = getRefsState(id);
+      return (st.added && st.added.length) || (st.removed && st.removed.length);
+    }
+
+    function escapeHTML(s){ return String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function safeURL(u){
+      let x = (u||'').trim();
+      if(!/^https?:\/\//i.test(x)) x = 'https://' + x;
+      try{ new URL(x); return x; }catch{ return ''; }
+    }
+
     function etaLabel(d){ if(!d || d==='—') return 'ETA: TBD'; return `ETA: ${d.replace(/d$/,' days').replace(/–/g,'–')}`; }
 
     function hostnameFrom(url){ try{ return new URL(url).hostname.replace(/^www\./,''); }catch{ return ''; } }
     const linkCardHTML = (l)=>`
-      <a class="link-card" href="${l.href}" target="_blank" rel="noopener">
+      <a class="link-card" href="${safeURL(l.href)||'#'}" target="_blank" rel="noopener">
         <div class="lc-icon">${makeIcon('link','icon-sm')}</div>
         <div class="lc-main">
-          <div class="lc-label">${l.label}</div>
-          <div class="lc-host">${hostnameFrom(l.href)}</div>
+          <div class="lc-label">${escapeHTML(l.label)}</div>
+          <div class="lc-host">${hostnameFrom(safeURL(l.href)||'')}</div>
         </div>
         <div class="lc-arrow">→</div>
       </a>`;
+
+    // merged links for a feature (defaults minus removed + added)
+    function getMergedLinksArr(itemId){
+      const item = ITEMS.find(x=>x.id===itemId);
+      const base = (item && item.links) ? item.links.slice() : [];
+      const st = getRefsState(itemId);
+      const defaults = base
+        .map((l, i)=> ({...l, __src:'default', __idx:i}))
+        .filter(l => !(st.removed||[]).includes(l.__idx));
+      const added = (st.added||[]).map((l,i)=> ({...l, __src:'user', __idx:i}));
+      return defaults.concat(added);
+    }
+
+    // editable link card wrapper (adds remove button)
+    function linkCardEditableHTML(itemId, linkObj){
+      return `
+        <div class="link-wrap">
+          ${linkCardHTML(linkObj)}
+          <button class="img-remove" title="Remove" data-ref-remove="1" data-item="${itemId}" data-src="${linkObj.__src}" data-idx="${linkObj.__idx}">×</button>
+        </div>`;
+    }
 
     /* ===== Render Items ===== */
     function sortItems(){ return ITEMS.slice().sort((a,b)=> (a.tier - b.tier) || (a.order - b.order)); }
@@ -1177,6 +1257,8 @@
       document.getElementById('itemsRoot').querySelectorAll('.waffle .tile').forEach(tile=>{
         const handler = (e)=>{
           if(e.target.closest('a, button, input, select, textarea, label, video')) return;
+          e.preventDefault();
+          e.stopPropagation();
           openOverlayById(tile.dataset.id);
         };
         tile.addEventListener('click', handler);
@@ -1744,8 +1826,20 @@
     viewListBtn.onclick = (e)=>{ ripple(e); setView('list'); };
 
     /* ===== Paging (Next / Back) ===== */
-    let currentPage = parseInt(localStorage.getItem('irl_page_idx')) || 1;
+    let currentPage = 1;               // always start on page 1 on load
     const totalPages = 2;
+
+    function updateStickyPager(){
+      const label = D('stickyLabel');
+      const prev = D('spPrev');
+      const next = D('spNext');
+      const dots = document.querySelectorAll('.page-dot');
+      if(label) label.textContent = `Page ${currentPage}/${totalPages}`;
+      if(prev) prev.style.display = currentPage === 1 ? 'none' : '';
+      if(next) next.style.display = currentPage === totalPages ? 'none' : '';
+      dots.forEach(d => d.classList.toggle('active', Number(d.getAttribute('data-dot')) === currentPage));
+    }
+
     function setPage(n){
       n = Math.max(1, Math.min(totalPages, n));
       currentPage = n;
@@ -1754,8 +1848,8 @@
       document.querySelectorAll('.pageNum').forEach(el=> el.textContent = String(n));
       document.querySelectorAll('[data-prev]').forEach(btn=> btn.style.visibility = (n===1 ? 'hidden' : 'visible'));
       document.querySelectorAll('[data-next]').forEach(btn=> btn.style.visibility = (n===totalPages ? 'hidden' : 'visible'));
-      try{ localStorage.setItem('irl_page_idx', String(n)); }catch{}
       window.scrollTo({ top:0, behavior:'smooth' });
+      updateStickyPager();
       revealScan();
     }
     document.querySelectorAll('[data-prev]').forEach(btn=>{
@@ -1764,6 +1858,10 @@
     document.querySelectorAll('[data-next]').forEach(btn=>{
       btn.addEventListener('click', (e)=>{ ripple(e); setPage(currentPage + 1); });
     });
+
+    // sticky pager controls
+    D('spPrev').onclick = (e)=>{ ripple(e); setPage(currentPage - 1); };
+    D('spNext').onclick = (e)=>{ ripple(e); setPage(currentPage + 1); };
 
     /* ===== Overlay controls (with gallery uploader + vertical video support + smoother fullscreen) ===== */
     const fsOverlay = D('fsOverlay'), fsTitle = D('fsTitle'), fsBody = D('fsBody'), fsIcon = D('fsIcon');
@@ -1777,9 +1875,10 @@
 
       const bullets = (item.bullets||[]).map(b=>`<li>${b}</li>`).join('');
       const tags = (item.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
-      const links = (item.links||[]).map(linkCardHTML).join('');
+      const linksMerged = getMergedLinksArr(id);
+      const linksHTML = linksMerged.map(linkCardHTML).join('');
       const summary = item.summary ? `<div class="fs-sub">${item.summary}</div>` : '';
-      const linksBlock = links ? `<div><div style="font-weight:800; margin:4px 0 8px">references</div><div class="links-grid">${links}</div></div>` : '';
+      const linksBlock = linksMerged.length ? `<div><div style="font-weight:800; margin:4px 0 8px">references</div><div class="links-grid">${linksHTML}</div></div>` : '';
 
       /* unique IDs per feature for handlers */
       const gidImg = `cardImagesGrid_${id}`;
@@ -1987,20 +2086,93 @@
 
     fsOverlay.addEventListener('click', (e)=>{ if(e.target === fsOverlay) closeOverlay(); });
 
-    /* ===== References (pretty) ===== */
+    /* ===== References (editable & persistent) ===== */
     function renderReferences(){
-      const withLinks = sortItems().filter(i=>i.links && i.links.length);
-      const blocks = withLinks.map(it=>{
-        const cards = it.links.map(linkCardHTML).join('');
-        return `
+      // show tiles for items that have base links OR any saved refs state
+      const displayItems = sortItems().filter(it => (it.links && it.links.length) || hasAnyRefsState(it.id));
+      if(!displayItems.length){
+        refsGrid.innerHTML = `<div style="color:var(--fg-soft)">no references yet</div>`;
+        return;
+      }
+      let html = '';
+      for(const it of displayItems){
+        const merged = getMergedLinksArr(it.id);
+        const cards = merged.length
+          ? merged.map(l => linkCardEditableHTML(it.id, l)).join('')
+          : `<div style="color:var(--fg-soft); font-size:.95rem">no references yet</div>`;
+        html += `
           <div class="tile">
             <div class="face">
               <div class="title" style="margin-bottom:6px">${it.title}</div>
-              <div class="links-grid">${cards}</div>
+              <div class="links-grid" id="refsLinks_${it.id}">${cards}</div>
+              <div class="ref-controls">
+                <input id="refsLabel_${it.id}" class="input label" type="text" placeholder="Label (e.g., Design doc)"/>
+                <input id="refsHref_${it.id}" class="input url" type="url" placeholder="https://example.com/path"/>
+                <button id="refsAdd_${it.id}" class="btn btn-grad">Add Link</button>
+                <button id="refsReset_${it.id}" class="btn btn-ghost">Reset</button>
+              </div>
             </div>
           </div>`;
-      }).join('');
-      refsGrid.innerHTML = blocks || `<div style="color:var(--fg-soft)">no references yet</div>`;
+      }
+      refsGrid.innerHTML = html;
+
+      // wire adds / resets per item
+      for(const it of displayItems){
+        const id = it.id;
+        const addBtn = D(`refsAdd_${id}`), resetBtn = D(`refsReset_${id}`);
+        const labelEl = D(`refsLabel_${id}`), hrefEl = D(`refsHref_${id}`);
+        const listEl = D(`refsLinks_${id}`);
+
+        function rerenderList(){
+          const merged = getMergedLinksArr(id);
+          listEl.innerHTML = merged.length
+            ? merged.map(l => linkCardEditableHTML(id, l)).join('')
+            : `<div style="color:var(--fg-soft); font-size:.95rem">no references yet</div>`;
+          // bind remove buttons
+          listEl.querySelectorAll('[data-ref-remove]').forEach(btn=>{
+            btn.addEventListener('click', (e)=>{
+              e.preventDefault(); e.stopPropagation();
+              const src = btn.getAttribute('data-src');
+              const idx = Number(btn.getAttribute('data-idx'));
+              const st = getRefsState(id);
+              if(src === 'default'){
+                if(!st.removed.includes(idx)) st.removed.push(idx);
+              } else {
+                if(Array.isArray(st.added) && st.added[idx]) st.added.splice(idx,1);
+              }
+              saveRefsState(id, st);
+              toast('link removed ❌');
+              rerenderList();
+            });
+          });
+        }
+
+        addBtn.onclick = (e)=>{
+          ripple(e);
+          const rawLabel = (labelEl.value||'').trim();
+          const rawHref = (hrefEl.value||'').trim();
+          const url = safeURL(rawHref);
+          const label = rawLabel || hostnameFrom(url) || 'link';
+          if(!url){ toast('invalid URL ❌'); return; }
+          const st = getRefsState(id);
+          st.added.push({label, href:url});
+          saveRefsState(id, st);
+          labelEl.value=''; hrefEl.value='';
+          toast('link added ✅');
+          rerenderList();
+        };
+
+        resetBtn.onclick = (e)=>{
+          ripple(e);
+          if(!confirm('Reset references for this feature to defaults?')) return;
+          saveRefsState(id, {added:[], removed:[]});
+          toast('references reset ✅');
+          rerenderList();
+        };
+
+        // initial bind for remove buttons
+        rerenderList();
+      }
     }
 
     /* ===== Boot re-hydration from DB ===== */
@@ -2049,13 +2221,16 @@
     async function init(){
       await openDB();
       await hydrateFromDBToState();
-      setPreviewSources();                  // NEW — set the app previews
+      setPreviewSources();
       setView(viewMode);
       renderFeatureSelect();
       clearProofForm();
       await refreshProofsGrid();
       renderReferences();
-      setPage(currentPage);
+
+      // always start on page 1; set sticky pager and nudge next button once
+      setPage(1);
+      setTimeout(()=>{ D('spNext')?.classList.add('nudge'); setTimeout(()=> D('spNext')?.classList.remove('nudge'), 3200); }, 350);
 
       // init signature pads + load previews
       const clientSig = setupSigPad({
@@ -2079,17 +2254,6 @@
       })();
     }
     init();
-
-    /* ===== Simple reveal observer bind (top of page too) ===== */
-    function revealScan(){
-      const io=new IntersectionObserver(es=>es.forEach(en=>{
-        if(en.isIntersecting){
-          en.target.classList.add('show'); io.unobserve(en.target);
-        }
-      }), {threshold:.12});
-      document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
-      document.querySelectorAll('.section-title').forEach(el=> io.observe(el));
-    }
   </script>
 </body>
 </html>
