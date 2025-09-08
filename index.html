@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-    <base href="/app-maintenance/">
-<title>IRL — Developer Contract Pack (Light • TLDR • Acceptance • API)</title>
+  <title>IRL — Developer Contract Pack (Light • TLDR • Acceptance • API)</title>
   <meta name="color-scheme" content="light dark" />
   <meta name="description" content="IRL Developer Contract Pack: scope, acceptance criteria, API, media specs, analytics, security, milestones, and legal.">
 
@@ -2018,7 +2017,7 @@
 
     /* ===== App Preview image auto-resolve (NEW) ===== */
     function setPreviewSources(){
-      const EXTS = ['.PNG','.png','.webp','.jpg','.jpeg'];
+      const EXTS = ['.webp','.png','.jpg','.jpeg'];
       document.querySelectorAll('.preview-card').forEach(card=>{
         const base = card.getAttribute('data-src-base');
         const img = card.querySelector('img');
