@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>IRL — Developer Contract Pack (Light • TLDR • Acceptance • API)</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="IRL Developer Contract Pack: scope, acceptance criteria, API, media specs, analytics, security, milestones, and legal.">
+
+  <!-- Favicon / app icons -->
+  <link rel="icon" type="image/png" href="irl_logo.png" sizes="32x32">
+  <link rel="icon" type="image/png" href="irl_logo.png" sizes="16x16">
+  <link rel="apple-touch-icon" href="irl_logo.png">
+  <link rel="shortcut icon" href="irl_logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* dark tokens (kept for completeness) */
+      --bg:#0f1326; --bg-soft:rgba(255,255,255,0.10); --bg-elev:rgba(255,255,255,0.14);
+      --fg:#f6f8ff; --fg-soft:#c9d2e6; --border:#2b3550;
+      --rose:#ff8fab; --amber:#f4b740; --sky:#8ecae6; --fuchsia:#c084fc; --lime:#86efac;
+      --muted:#9fb0c6; --ring:rgba(255,143,171,.36);
+      --shadow: 0 10px 32px rgba(11,16,30,.35); --shadow-hover: 0 16px 48px rgba(192,132,252,.22);
+      --transition:260ms cubic-bezier(.2,.8,.2,1); --container:1160px;
+      --ok:#22c55e; --ok-bg:#22c55e1a; --ok-border:#22c55e66;
+      --space-1:8px; --space-2:12px; --space-3:16px; --space-4:20px; --space-5:24px; --space-6:28px; --space-7:32px; --space-8:40px; --space-9:56px;
+      --glass: rgba(255,255,255,.10); --glass-strong: rgba(255,255,255,.16);
+      --header-bg: linear-gradient(180deg, rgba(15,19,38,.82), rgba(15,19,38,.58));
+      --glow: rgba(255,143,171,.20); --grain-opacity:.06;
+      --heading-grad-start:#ffffff; --heading-grad-end:#ffffffcc;
+      --aurora-bg:
+        radial-gradient(900px 600px at 10% -20%, rgba(255,173,186,.25), transparent 60%),
+        radial-gradient(900px 600px at 90% 120%, rgba(197,181,255,.22), transparent 62%),
+        radial-gradient(700px 500px at 80% 0%, rgba(166,239,253,.18), transparent 60%),
+        radial-gradient(600px 500px at 0% 100%, rgba(186,248,221,.14), transparent 60%),
+        linear-gradient(180deg, #0f1326, #0c1022);
+      /* color-mix fallbacks */
+      --mix-60: rgba(43,53,80,0.60); --mix-65: rgba(43,53,80,0.65); --mix-70: rgba(43,53,80,0.70); --mix-80: rgba(43,53,80,0.80);
+
+      /* global cursor tilt variables (set by JS) */
+      --mx: 0; /* -1..1 */
+      --my: 0; /* -1..1 */
+    }
+    @supports (color: color-mix(in oklab, white 50%, black)){
+      :root{
+        --mix-60: color-mix(in oklab, var(--border) 60%, transparent);
+        --mix-65: color-mix(in oklab, var(--border) 65%, transparent);
+        --mix-70: color-mix(in oklab, var(--border) 70%, transparent);
+        --mix-80: color-mix(in oklab, var(--border) 80%, transparent);
+      }
+    }
+
+    /* LIGHT — default */
+    .light{
+      --bg:#fff8fb; --bg-soft:rgba(255,255,255,.92); --bg-elev:rgba(255,255,255,.96);
+      --fg:#0f172a; --fg-soft:#475569; --border:#e7eaf5;
+      --shadow: 0 8px 28px rgba(15,23,42,.08); --shadow-hover: 0 16px 48px rgba(192,132,252,.22);
+      --glass: rgba(255,255,255,.90); --glass-strong: rgba(255,255,255,.96);
+      --header-bg: linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.66));
+      --glow: rgba(255,143,171,.12); --grain-opacity:.045;
+      --heading-grad-start:#111827; --heading-grad-end:#4b5563;
+      --aurora-bg:
+        radial-gradient(900px 600px at 10% -20%, rgba(255,183,197,.40), transparent 60%),
+        radial-gradient(900px 600px at 90% 120%, rgba(205,196,255,.33), transparent 62%),
+        radial-gradient(700px 500px at 80% 0%, rgba(174,239,255,.28), transparent 60%),
+        radial-gradient(600px 500px at 0% 100%, rgba(199,248,222,.22), transparent 60%),
+        linear-gradient(180deg, #ffffff, #fff7fd);
+      --mix-60: rgba(231,234,245,0.60); --mix-65: rgba(231,234,245,0.65); --mix-70: rgba(231,234,245,0.70); --mix-80: rgba(231,234,245,0.80);
+    }
+
+    html{ font-size:18px }
+    body{ margin:0; font-family:"Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, "Apple Color Emoji","Segoe UI Emoji"; color:var(--fg); line-height:1.65; background:var(--bg); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+    .container{max-width: var(--container); margin-inline:auto; padding-inline:22px}
+    :focus-visible{ outline:2px solid var(--ring); outline-offset:3px }
+
+    /* background */
+    #aurora, #grain, #pointer-glow { position:fixed; inset:0; pointer-events:none; z-index:-20 }
+    #aurora{ background: var(--aurora-bg); filter:saturate(120%); animation: auroraFloat 16s ease-in-out infinite alternate; will-change: transform; }
+    @keyframes auroraFloat{ 0%{ transform: translate3d(0,0,0) } 100%{ transform: translate3d(0,-12px,0) } }
+    #grain::before{ content:""; position:absolute; inset:-150%; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/feColorMatrix%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E"); animation: grain 8s steps(10) infinite; opacity: var(--grain-opacity);}
+    @keyframes grain{ 0%{ transform: translate3d(0,0,0) } 100%{ transform: translate3d(-5%,-7%,0) } }
+    #pointer-glow{ z-index:-10; background: radial-gradient(260px at var(--x,-100px) var(--y,-100px), var(--glow), rgba(0,0,0,0) 62%) }
+    #cursor{position:fixed; left:0; top:0; width:26px; height:26px; border-radius:999px; border:1px solid rgba(244,63,94,0.35); background: rgba(244,63,94,0.08); backdrop-filter: blur(6px); transform: translate(-50%,-50%); pointer-events:none; z-index:90}
+
+    /* header */
+    header{ position:sticky; top:0; z-index:60; background: var(--header-bg); backdrop-filter: blur(12px); border-bottom:1px solid var(--mix-65); transition: box-shadow var(--transition); }
+    .flex{display:flex}.items-center{align-items:center}.gap-2{gap:10px}.gap-3{gap:14px}.gap-6{gap:28px}.ml-auto{margin-left:auto}
+    .brand{display:flex; align-items:center; gap:12px; padding-block:14px}
+    .logo{width:40px; height:40px; border-radius:14px; overflow:hidden; position:relative; box-shadow: 0 10px 28px rgba(192,132,252,.26);}
+    .logo-img{width:100%; height:100%; object-fit:contain; display:block; background:#fff}
+    .logo-fallback{position:absolute; inset:0; border-radius:14px; display:none; background: conic-gradient(from 210deg, var(--rose), var(--fuchsia), var(--sky), var(--rose));}
+    .logo.fallback .logo-fallback{display:block}
+    .logo.fallback .logo-img{display:none}
+    h1{font-size:1.22rem; font-weight:900; letter-spacing:.2px; margin:0}
+    .brand-accent{background: linear-gradient(135deg, var(--rose), var(--fuchsia)); -webkit-background-clip:text; background-clip:text; color:transparent}
+
+    .btn{appearance:none; border:1px solid var(--mix-80); background:var(--bg-elev); color:var(--fg);
+      padding:10px 14px; border-radius:14px; cursor:pointer; transition: box-shadow var(--transition), transform var(--transition), border-color var(--transition), background var(--transition), color var(--transition);
+      display:inline-flex; align-items:center; gap:10px; height:42px; position:relative; overflow:hidden}
+    .btn:hover{box-shadow:var(--shadow-hover); transform:translateY(-1px); border-color: color-mix(in oklab, var(--rose) 45%, var(--border)); background: var(--glass-strong); color:var(--fg)}
+    .btn:active{transform:translateY(0)}
+    .btn-ghost{ background:transparent; border-color:var(--mix-70); color:var(--fg) }
+    .btn-ghost:hover{ background:var(--bg-elev); color:var(--fg) }
+    .btn-grad{ background:linear-gradient(135deg, var(--rose), var(--fuchsia)); color:#fff; border:none }
+    .btn-grad:hover{ background:linear-gradient(135deg, var(--rose), var(--fuchsia)); color:#fff; box-shadow:var(--shadow-hover); transform:translateY(-1px) }
+
+    .icon{width:22px; height:22px}.icon-sm{width:16px; height:16px; vertical-align:-2px}
+
+    /* hero — compact + tilt */
+    .hero{
+      margin-top:16px;
+      background: linear-gradient(180deg, var(--glass), transparent);
+      backdrop-filter: blur(10px) saturate(140%);
+      border:1px solid var(--mix-60);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding:16px;
+      transform: perspective(1200px) rotateX(calc(var(--my) * -1.4deg)) rotateY(calc(var(--mx) * 1.6deg));
+      transition: transform 280ms var(--transition);
+      will-change: transform;
+    }
+    .hero h2{
+      font-size:clamp(28px, 3vw, 40px);
+      line-height:1.1;
+      margin:0;
+      font-weight:1000; letter-spacing:-.3px;
+      background: linear-gradient(90deg, var(--heading-grad-start), var(--heading-grad-end));
+      -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow: 0 8px 36px rgba(0,0,0,.04);
+    }
+    .hero-top{ display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap }
+    .hero-right{ margin-left:auto; display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+    .hero-meta{ color:var(--muted); font-size:.95rem; display:flex; align-items:center; gap:6px }
+    .hero-sub{ margin:6px 0 0; color: var(--fg-soft) }
+
+    /* sections + items */
+    .section-title{ position:relative; margin:18px 0 12px; font-weight:1000; letter-spacing:.2px; font-size:1.05rem; background: linear-gradient(90deg, #111827, #64748b); -webkit-background-clip:text; color:transparent; }
+    .section-title::after{
+      content:""; position:absolute; left:0; bottom:-6px; height:3px; width:0%;
+      background:linear-gradient(90deg, var(--rose), var(--fuchsia), var(--sky)); border-radius:2px; transition: width 700ms var(--transition);
+    }
+    .section-title.show::after{ width:40% }
+
+    .waffle{ display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:16px; perspective:800px }
+    @media (min-width:1360px){ .waffle{ grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:18px } }
+    @media (max-width:380px){ .waffle{ grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)) } }
+    .list{ display:flex; flex-direction:column; gap:14px }
+
+    .tile{
+      position:relative; border-radius:20px; border:1px solid var(--mix-60);
+      background: linear-gradient(180deg, var(--glass), rgba(255,255,255,0.02)); box-shadow:var(--shadow);
+      overflow:hidden; backdrop-filter: blur(10px) saturate(140%); isolation:isolate; will-change: transform;
+      transition: transform var(--transition), box-shadow var(--transition), outline var(--transition);
+      cursor:pointer;
+      transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    }
+    .tile:hover{ box-shadow: var(--shadow-hover) }
+    .tile::before{
+      content:""; position:absolute; inset:-1px; border-radius:inherit; padding:1px;
+      background: linear-gradient(135deg, rgba(255,143,171,.45), rgba(192,132,252,.40), rgba(142,202,230,.40));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite: exclude; opacity:.6; pointer-events:none; transition: opacity var(--transition);
+    }
+    @supports not (mask-composite: exclude){ .tile::before{ background:none; opacity:.35; border:1px solid rgba(192,132,252,.30); padding:0 } }
+    .tile:hover::before{ opacity:.95 }
+    .tile.done{ outline:2px solid var(--ok-border); box-shadow: 0 16px 60px rgba(34,197,94,.20) }
+
+    .tile .face{ padding:16px; display:flex; flex-direction:column; gap:8px }
+    .icon-wrap{ width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; color:white;
+      background: conic-gradient(from 210deg, var(--rose), var(--fuchsia), var(--sky), var(--rose)); box-shadow: 0 10px 26px rgba(192,132,252,.28); flex:0 0 auto; transition: transform var(--transition) }
+    .tile:hover .icon-wrap{ transform: translateY(-2px) scale(1.02) }
+    .title{ font-weight:900; font-size:1rem; line-height:1.2 }
+    .meta{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; color:var(--fg-soft); font-size:.9rem }
+    .pill{ font-size:.72rem; padding:3px 8px; border-radius:999px; border:1px solid #fecaca55; background:#fee2e2; color:#9f1239; font-weight:800 }
+    .eta{ display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; border:1px solid var(--mix-70); background:linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.72)); font-weight:800; font-size:.78rem; color:var(--fg) }
+
+    .actions{ margin-top:auto; display:flex; gap:8px; align-items:center }
+
+    /* list layout specifics */
+    .tile.list{ display:grid; grid-template-columns: 36px 1fr auto; align-items:start; gap:12px; padding:14px }
+    .tile.list .face{ padding:0; gap:6px }
+    .tile.list .details{ display:none } /* legacy collapsed area removed */
+
+    /* Utility: line clamps to keep cards tight */
+    .clamp-2{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
+    .clamp-3{ display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden }
+
+    /* “tap to expand” hint on cards */
+    .tile-hint{ margin-left:auto; font-size:.82rem; color:var(--muted); display:inline-flex; gap:8px; align-items:center; user-select:none }
+    .tile-hint svg{ width:18px; height:18px }
+
+    /* ===== Fancy Links (used in overlay + References) ===== */
+    .links-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:12px }
+    .link-card{
+      text-decoration:none; color:var(--fg);
+      display:flex; align-items:center; gap:12px; padding:12px 14px;
+      border:1px solid var(--mix-60); border-radius:14px;
+      background: linear-gradient(180deg, var(--glass), rgba(255,255,255,.02));
+      box-shadow: var(--shadow);
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition), background var(--transition);
+      position:relative; overflow:hidden;
+    }
+    .link-card::after{
+      content:""; position:absolute; inset:auto 0 -1px 0; height:3px;
+      background:linear-gradient(90deg, var(--rose), var(--fuchsia), var(--sky));
+      opacity:.0; transition: opacity var(--transition);
+    }
+    .link-card:hover{ transform:translateY(-2px); box-shadow:var(--shadow-hover); border-color: color-mix(in oklab, var(--fuchsia) 40%, var(--border)); background: var(--bg-elev) }
+    .link-card:hover::after{ opacity:1 }
+    .lc-icon{ width:30px; height:30px; border-radius:10px; display:flex; align-items:center; justify-content:center; background: conic-gradient(from 210deg, var(--rose), var(--fuchsia), var(--sky), var(--rose)); color:#fff; flex:0 0 auto }
+    .lc-main{ min-width:0; flex:1 }
+    .lc-label{ font-weight:800; line-height:1.1; font-size:.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+    .lc-host{ color:var(--fg-soft); font-size:.85rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+    .lc-arrow{ font-weight:900; opacity:.6 }
+
+    /* ===== Fullscreen Overlay ===== */
+    .fs-overlay{
+      position:fixed; inset:0; z-index:120; display:none; align-items:center; justify-content:center;
+      padding:24px; background:
+        radial-gradient(1200px 800px at 50% -10%, var(--glow), transparent 55%),
+        color-mix(in oklab, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px) saturate(140%);
+    }
+    .fs-overlay.show{ display:flex; animation: fadeIn 220ms var(--transition) }
+    @keyframes fadeIn{ from{ opacity:0; transform:scale(.995) } to{ opacity:1; transform:none } }
+
+    .fs-card{
+      width:min(100%, 960px); max-height:min(94vh, 980px);
+      background: var(--bg-elev); border:1px solid var(--mix-60); border-radius:24px;
+      box-shadow: var(--shadow-hover); overflow:auto; position:relative;
+    }
+    .fs-head{
+      position:sticky; top:0; z-index:1;
+      display:flex; align-items:center; gap:14px; padding:12px 14px;
+      background: linear-gradient(180deg, var(--glass-strong), rgba(255,255,255,.45));
+      border-bottom:1px solid var(--mix-60);
+    }
+    .fs-title{ font-weight:1000; letter-spacing:.2px; font-size:1.08rem; flex:1; }
+    .fs-actions{ display:flex; gap:8px }
+    .icon-btn{
+      display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px;
+      border-radius:12px; border:1px solid var(--mix-70); background:var(--bg-elev); cursor:pointer;
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+    .icon-btn:hover{ transform: translateY(-1px); box-shadow: var(--shadow) }
+
+    .fs-body{ padding:14px 16px 18px; display:grid; gap:14px }
+    .fs-sub{ color:var(--fg-soft); font-size:.95rem }
+    .fs-callout{ padding:12px 12px; border-left:4px solid var(--rose);
+      background: linear-gradient(180deg, rgba(255,255,255,.82), rgba(255,255,255,.60));
+      border:1px solid var(--mix-60); border-radius:12px; font-weight:800 }
+    .fs-tags{ display:flex; gap:8px; flex-wrap:wrap }
+    .fs-cta{ display:flex; gap:10px; flex-wrap:wrap; margin-top:2px }
+
+    body.modal-open{ overflow:hidden }
+
+    .panel{border:1px solid var(--mix-60); background: linear-gradient(180deg, var(--glass), rgba(255,255,255,.02)); border-radius:24px; padding:24px; box-shadow: var(--shadow); backdrop-filter: blur(8px) saturate(140%); transition: transform 260ms var(--transition) }
+    .panel:hover{ transform: translateY(-2px); box-shadow: var(--shadow-hover) }
+    .strip{margin-top:var(--space-9); border:1px solid var(--mix-60); background: linear-gradient(180deg, var(--glass), rgba(255,255,255,.02)); border-radius:24px; padding:16px; color: var(--fg-soft); font-size:1rem; box-shadow: var(--shadow)}
+
+    /* ===== Upgraded progress ===== */
+    .progress-pill{
+      display:flex; align-items:center; gap:12px; border:1px solid var(--mix-70); background:linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.72));
+      height:44px; padding:8px 12px; border-radius:14px; box-shadow:var(--shadow);
+      transform: translate(calc(var(--mx) * 2px), calc(var(--my) * 2px));
+      transition: transform 280ms var(--transition);
+    }
+    .progress-pill.pulse{ animation: progPulse 700ms ease }
+    @keyframes progPulse{ 0%{ transform: scale(1) } 40%{ transform: scale(1.02) } 100%{ transform: scale(1) } }
+
+    .progress-track{
+      --pct: 0; /* 0..100 */
+      position:relative;
+      width: clamp(160px, 24vw, 340px);
+      height: 12px;
+      background: linear-gradient(180deg, rgba(15,23,42,.06), rgba(15,23,42,.09));
+      border:1px solid var(--mix-70);
+      border-radius:999px;
+      overflow:hidden;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,.04);
+    }
+    .progress-fill{
+      position:absolute; inset:0 auto 0 0;
+      width: calc(var(--pct) * 1%);
+      background: linear-gradient(90deg, var(--rose), var(--fuchsia), var(--sky));
+      border-right: 1px solid color-mix(in oklab, white 45%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, white 18%, transparent), 0 6px 16px rgba(192,132,252,.18);
+      border-radius:999px;
+      transition: width 520ms var(--transition), box-shadow 300ms var(--transition);
+    }
+    .progress-fill::before{
+      /* sheen */
+      content:""; position:absolute; inset:-2px -40% -2px -40%;
+      background: linear-gradient(90deg, rgba(255,255,255,.28), rgba(255,255,255,0) 48%, rgba(255,255,255,.22) 68%, rgba(255,255,255,0) 90%);
+      transform: translateX(-60%);
+      opacity:.0;
+    }
+    .progress-track.active .progress-fill::before{ animation: sheen 2.2s linear infinite; opacity:.65 }
+    @keyframes sheen{ to{ transform: translateX(160%) } }
+
+    .progress-end{
+      position:absolute; top:50%; left: calc(var(--pct) * 1%);
+      width:12px; height:12px; transform: translate(-50%, -50%);
+      border-radius:999px; opacity:0; pointer-events:none;
+      background: radial-gradient(circle at 35% 35%, #fff, rgba(255,255,255,.6) 40%, rgba(192,132,252,.7) 52%, rgba(192,132,252,0) 70%);
+      box-shadow: 0 0 0 2px rgba(192,132,252,.25), 0 0 22px rgba(192,132,252,.6);
+      animation: breathe 2.2s ease-in-out infinite;
+    }
+    @keyframes breathe{ 0%,100%{ filter: brightness(1) } 50%{ filter: brightness(1.15) } }
+
+    #progressText{font-size:.95rem; color:var(--fg)}
+
+    /* reveal/feedback */
+    .reveal{opacity:0; transform: translateY(14px) scale(.98); transition: opacity 700ms var(--transition), transform 700ms var(--transition)}
+    .reveal.show{opacity:1; transform:none}
+    #toast{position:fixed; left:50%; bottom:24px; transform: translateX(-50%) translateY(20px); z-index:100; pointer-events:none}
+    .toast-msg{background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.72)); color:var(--fg); border:1px solid var(--mix-70); border-radius:999px; padding:10px 16px; box-shadow: var(--shadow); opacity:0; transform: translateY(8px); transition: opacity .3s, transform .3s}
+
+    /* ===== TLDR pre wrapping ===== */
+    #tldrPre{
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      overflow: auto;
+      max-width: 100%;
+      background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.72));
+      border:1px solid var(--mix-70);
+      border-radius:12px;
+      padding:12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .fs-body pre{
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* ===== Two‑page navigation ===== */
+    .pager{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin: 12px 0 6px;
+    }
+    .page-indicator{ font-weight:900; color:var(--fg-soft) }
+    .page{ display:none }
+    .page.active{ display:block; animation: fadeSlide 260ms var(--transition) }
+    @keyframes fadeSlide { from{ opacity:.0; transform: translateY(6px) } to{ opacity:1; transform:none } }
+
+    /* visual divider kept for aesthetics */
+    .page-divider{ position:relative; height:40px; margin: var(--space-9) 0 var(--space-8); }
+    .page-divider::before{
+      content:""; position:absolute; left:0; right:0; top:50%; transform: translateY(-50%);
+      height:2px; background: linear-gradient(90deg, transparent, var(--mix-70), transparent);
+    }
+    .page-divider .badge{
+      position:absolute; left:50%; top:50%; transform: translate(-50%, -50%);
+      padding:6px 12px; border:1px solid var(--mix-70); border-radius:999px;
+      background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.72));
+      box-shadow: var(--shadow);
+      font-weight:900; color:var(--fg-soft); letter-spacing:.02em;
+      text-transform: uppercase; font-size:.82rem;
+    }
+    .page-two{
+      border:1px solid var(--mix-60);
+      border-radius:28px;
+      background: linear-gradient(180deg, var(--glass-strong), rgba(255,255,255,.60));
+      box-shadow: var(--shadow);
+      padding:16px;
+    }
+
+    /* ===== Signatures ===== */
+    .sig-grid{ display:grid; grid-template-columns: 1fr; gap:16px }
+    @media (min-width: 860px){ .sig-grid{ grid-template-columns: 1fr 1fr } }
+    .sig-card{ display:flex; flex-direction:column; gap:10px }
+    .sig-pad{ border:1px dashed var(--mix-70); border-radius:12px;
+      background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.72)); }
+    .sig-pad canvas{ width:100%; height:220px; display:block; touch-action:none; cursor:crosshair; border-radius:12px }
+    .sig-tools{ display:flex; gap:8px; align-items:center }
+    .sig-preview img{ max-width:100%; height:auto; border:1px solid var(--mix-70); border-radius:8px }
+
+    @media (prefers-reduced-motion: reduce){
+      *{ animation:none !important; transition:none !important }
+      #pointer-glow, #cursor, #aurora, #grain{ display:none !important }
+      .hero, .progress-pill{ transform:none !important }
+    }
+    @media print{
+      #aurora, #grain, #pointer-glow, #cursor, header .btn, #toast, #fsOverlay{ display:none !important }
+      header{ position:static; border-bottom:1px solid #ddd }
+      body{ background:#fff !important; color:#000 !important }
+      .tile, .panel, .hero, .strip{ box-shadow:none !important; backdrop-filter:none !important; background:#fff !important; border:1px solid #ddd !important }
+      a::after{ content:" (" attr(href) ")"; font-size:.8em }
+      .page{ display:block !important }    /* show both pages */
+      .pager{ display:none !important }
+      .contract h3, .panel h3 { page-break-after: avoid; }
+      .panel { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- bg -->
+  <div id="aurora"></div>
+  <div id="grain"></div>
+  <div id="pointer-glow"></div>
+  <div id="cursor"></div>
+
+  <div id="toast"></div>
+
+  <header id="hdr">
+    <div class="container flex items-center gap-3">
+      <div class="brand">
+        <div class="logo">
+          <img class="logo-img" src="irl_logo.png" alt="IRL logo" onerror="this.parentElement.classList.add('fallback')" />
+          <span class="logo-fallback" aria-hidden="true"></span>
+        </div>
+        <h1><span class="brand-accent">IRL</span></h1>
+      </div>
+
+      <div class="ml-auto flex items-center gap-2">
+        <div class="progress-pill" id="progressPill" title="overall progress">
+          <div class="progress-track" id="progressTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="progressBar"></div>
+            <div class="progress-end" id="progressEnd"></div>
+          </div>
+          <span id="progressText">0% • 0/0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-block:24px">
+    <!-- compact hero -->
+    <section class="hero reveal">
+      <div class="hero-top">
+        <h2>Time to make IRL work</h2>
+
+        <div class="hero-right">
+          <div class="hero-meta">
+            <span class="hero-updated">Updated <span id="updatedDate"></span></span>
+            <span aria-hidden="true">•</span>
+            <span id="progressTextInline">0/0 shipped</span>
+          </div>
+
+          <!-- view toggle -->
+          <div class="seg" role="group" aria-label="View">
+            <button id="viewGrid" class="btn" aria-pressed="true">🧇 Waffle</button>
+            <button id="viewList" class="btn" aria-pressed="false">📜 List</button>
+          </div>
+
+          <!-- font size -->
+          <div class="seg" role="group" aria-label="Font size">
+            <button id="sizeDown" class="btn btn-ghost" title="Decrease font size">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 11h6"/>
+              </svg>
+            </button>
+            <button id="sizeUp" class="btn btn-ghost" title="Increase font size">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="hero-sub">It's time to make IRL <strong>ACTUALLY</strong> work for thousands of users. No more errors.</p>
+    </section>
+
+    <!-- pager (top) -->
+    <nav class="pager reveal" aria-label="Page navigation">
+      <button class="btn btn-ghost" data-prev style="visibility:hidden">← Back</button>
+      <div class="page-indicator" aria-live="polite">Page <span class="pageNum">1</span> / 2</div>
+      <button class="btn btn-grad" data-next>Next →</button>
+    </nav>
+
+    <!-- PAGE 1 -->
+    <div id="page1" class="page active" aria-labelledby="page1-title">
+      <h3 id="page1-title" class="sr-only" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">Page 1</h3>
+      <!-- ranked sections -->
+      <section id="itemsRoot" class="reveal"></section>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div id="page2" class="page" aria-labelledby="page2-title">
+      <h3 id="page2-title" class="sr-only" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">Page 2</h3>
+
+      <!-- appendix -->
+      <section style="margin-top:var(--space-8)">
+        <div class="panel">
+          <div class="flex items-center" style="justify-content:space-between; gap:10px; margin-bottom:6px">
+            <h3 style="margin:0 0 8px; font-size:1.15rem; font-weight:900">Exact TLDR Text</h3>
+            <div class="fs-actions">
+              <button id="tldrFullscreen" class="icon-btn" title="Fullscreen TLDR" aria-label="Open TLDR in fullscreen">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
+              </button>
+            </div>
+          </div>
+          <pre id="tldrPre"></pre>
+        </div>
+
+        <!-- visual divider -->
+        <div class="page-divider" aria-hidden="true">
+          <span class="badge">page 2</span>
+        </div>
+
+        <!-- contract pack -->
+        <section class="page-two">
+          <!-- CONTRACT HEADER -->
+          <div class="panel" id="contractHeader" style="margin-top:16px">
+            <h3 style="margin:0 0 8px; font-size:1.15rem; font-weight:900">Contract Summary</h3>
+            <ul style="margin:0; padding-left:18px">
+              <li><b>Parties:</b> IRL (Client) & Alcax Solutions (Contractor)</li>
+              <li><b>Effective Date:</b> [FILL DATE]</li>
+              <li><b>Version:</b> v1.0 — generated on <span id="contractDate"></span></li>
+              <li><b>Contacts:</b> Client: <a href="mailto:info@irlsnap.com">info@irlsnap.com</a> • Contractor: [EMAIL]</li>
+            </ul>
+          </div>
+
+          <!-- ACCEPTANCE CRITERIA (TIER 1) -->
+          <div class="panel" id="acceptancePanel" style="margin-top:16px">
+            <h3 style="margin:0 0 8px; font-size:1.15rem; font-weight:900">Acceptance Criteria — Tier 1 (must pass)</h3>
+
+            <h4 style="margin:.5rem 0">Daily IRL (Global Sync)</h4>
+            <ul>
+              <li><b>Global Window:</b> one push 08:00–18:00 <b>school‑local</b>; server endpoint <code>GET /v1/irl/window</code> returns <code>{startAt,endAt}</code> (ISO).</li>
+              <li><b>UI:</b> if <i>not posted</i> → home feed blurred ≥ 8px and disabled; if <i>posted</i> → camera route returns <code>403 IRL_WINDOW_CONSUMED</code>.</li>
+              <li><b>Sort:</b> feed strictly <code>createdAt desc</code> with deterministic tiebreak.</li>
+              <li><b>Perf:</b> cold start &lt; 2.5s p75; scroll jank &lt;10% frames &gt;16ms p90 on target device matrix (iOS 16–18 A13–A17; Android 10–14 mid/high).</li>
+            </ul>
+
+            <h4 style="margin:.5rem 0">Performance & Offline</h4>
+            <ul>
+              <li>Skeletons for home/profile; pagination & server cursors.</li>
+              <li>Offline queue for posts/reactions; exponential backoff (1s→32s), max 6 retries; resumable uploads.</li>
+            </ul>
+
+            <h4 style="margin:.5rem 0">Video Quality</h4>
+            <ul>
+              <li><b>Capture:</b> 1080p@30 h.264 High, keyframe 2s, target 5–6 Mbps; AAC‑LC 44.1kHz.</li>
+              <li><b>Upload:</b> 5–8MB chunk, 20s timeout, 3 retries, checksum.</li>
+              <li><b>Playback:</b> HLS fMP4 480/720/1080 with ABR; muted autoplay; server thumbnails.</li>
+            </ul>
+
+            <h4 style="margin:.5rem 0">Notifications</h4>
+            <ul>
+              <li><b>Events:</b> <code>follow_created</code>, <code>video_reaction_created</code>.</li>
+              <li><b>Inbox:</b> read/unread; 5‑min duplicate suppression; <code>GET /v1/notifications?after=cursor</code>.</li>
+            </ul>
+
+            <h4 style="margin:.5rem 0">Follow & Counters</h4>
+            <ul>
+              <li>Idempotent <code>POST /v1/follow/{userId}</code>, <code>DELETE /v1/follow/{userId}</code>.</li>
+              <li>Follower/following counters consistent in ~1s; optimistic UI reconciles.</li>
+              <li><b>Unique views:</b> count per <code>(viewerId, postId)</code> per 24h.</li>
+            </ul>
+          </div>
+
+          <!-- API CONTRACT -->
+          <div class="panel" id="apiPanel" style="margin-top:16px">
+            <h3 style="margin:0 0 8px; font-size:1.15rem; font-weight:900">API Contract (minimum)</h3>
+            <ul>
+              <li><b>Auth:</b> Firebase Auth (email/phone) or JWT; refresh flow.</li>
+              <li><b>IRL Window:</b> <code>GET /v1/irl/window</code> → <code>{startAt,endAt, schoolTz}</code></li>
+              <li><b>Posts:</b> <code>POST /v1/posts</code> (init) → <code>{uploadUrl,id}</code>; <code>PUT /v1/posts/{id}/upload</code> (chunk); <code>POST /v1/posts/{id}/complete</code></li>
+              <li><b>Reactions:</b> <code>POST /v1/reactions</code></li>
+              <li><b>Feed:</b> <code>GET /v1/feed?cursor=…</code> → cursor paging</li>
+              <li><b>Follow:</b> <code>POST/DELETE /v1/follow/{userId}</code></li>
+              <li><b>Notifications:</b> <code>GET /v1/notifications?after=cursor</code></li>
+              <li><b>Search:</b> <code>GET /v1/search?q=…</code> (fuzzy across username/first/last)</li>
+              <li><b>Analytics:</b> <code>POST /v1/metrics</code> (batch events)</li>
+              <li><b>Proofs:</b> <code>POST /v1/proofs</code> (video+photos+notes)</li>
+              <li><b>Errors:</b> JSON <code>{code, message, details}</code> from a documented list.</li>
+            </ul>
+          </div>
+
+          <!-- MEDIA SPEC -->
+          <div class="panel" id="mediaPanel" style="margin-top:16px">
+            <h3 style="margin:0 0 8px; font-size:1.15rem; font-weight:900">Media Spec</h3>
+            <ul>
+              <li><b>Capture:</b> 1080p@30 H.264 High; keyframe=2s; 5–6 Mbps; AAC‑LC 44.1kHz.</li>
+              <li><b>Upload:</b> chunk size 5–8MB; retries 3; backoff; integrity via checksum.</li>
+              <li><b>Playback:</b> HLS (fMP4) 480/720/1080; ABR; thumbnails server‑generated.</li>
+            </ul>
+          </div>
+
+          <!-- ANALYTICS -->
+          <div class="panel" id="analyticsPanel" style="margin-top:16px">
+            <h3 style="margin:0 0 8px; font-size:1.15rem; font-weight:900">Analytics Schema & Transport</h3>
+            <pre style="white-space:pre-wrap; background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,255,255,.72)); border:1px solid var(--mix-70); border-radius:12px; padding:12px">
+{
+  "userId":"uid","sessionId":"sid","event":"post_create|view_post|reaction_create|open_app",
+  "ts":"ISO-8601",
+  "props":{"postId":"id?","schoolId":"arcadia-hs","screen":"home|camera|profile","abBucket":"A|B","durationMs":1234}
+}
+            </pre>
+            <ul>
+              <li>Batch every 10s or 10 events (whichever first) to <code>POST /v1/metrics</code>.</li>
+              <li>PII: userId hashed at rest; retention 13 months.</li>
+            </ul>
+          </div>
+
+          <!-- SECURITY / GATING -->
+          <div class="panel" id="securityPanel" style="margin-top:16px">
+            <h3 style="margin:0 0 8px; font-size:1.15rem; font-weight:900">Security & Access Gate</h3>
+            <ul>
+              <li><b>BOBA Gate:</b> server‑checked on sign‑in/sign‑up; 5 attempts/hour/IP; audit log userId/IP/timestamp.</li>
+              <li>Rate limits: 5 req/s/IP for public endpoints; stricter for write ops.</li>
+              <li>Feature flags: remote kill switch for IRL window and uploads.</li>
+            </ul>
+          </div>
+
+          <!-- SCOPE -->
+          <div class="panel" id="scopePanel" style="margin-top:16px">
+            <h3 style="margin:0 0 8px; font-size:1.15rem; font-weight:900">Scope & Out‑of‑Scope</h3>
+            <ul>
+              <li><b>In‑scope:</b> Tiers 1–3 as listed on this page.</li>
+              <li><b>Out‑of‑scope:</b> any feature not in Tiers 1–3; redesigns; new social mechanics; data backfills; astrology/trending/leaderboard revivals.</li>
+            </ul>
+          </div>
+
+          <!-- SIGNATURES -->
+          <div class="panel" id="signaturesPanel" style="margin-top:16px">
+            <h3 style="margin:0 0 8px; font-size:1.15rem; font-weight:900">Signatures</h3>
+            <p class="small" style="margin:0 0 12px; color:var(--fg-soft)">
+              draw your signature(s) below. saving persists locally (this browser/device) via IndexedDB. you can clear and re‑save anytime. ✍️
+            </p>
+            <div class="sig-grid">
+              <!-- Client -->
+              <div class="sig-card">
+                <label style="font-weight:800">Client (IRL)</label>
+                <div class="sig-pad">
+                  <canvas id="sigClientCanvas"></canvas>
+                </div>
+                <div class="sig-tools">
+                  <button id="sigClientSave" class="btn btn-grad">Save</button>
+                  <button id="sigClientClear" class="btn btn-ghost">Clear</button>
+                </div>
+                <div class="sig-preview">
+                  <div style="font-weight:800; margin:8px 0 6px">Saved preview</div>
+                  <img id="sigClientImg" alt="Client signature" style="display:none" />
+                  <div id="sigClientHint" style="color:var(--fg-soft); font-size:.95rem">no saved signature</div>
+                </div>
+              </div>
+              <!-- Contractor -->
+              <div class="sig-card">
+                <label style="font-weight:800">Contractor</label>
+                <div class="sig-pad">
+                  <canvas id="sigVendorCanvas"></canvas>
+                </div>
+                <div class="sig-tools">
+                  <button id="sigVendorSave" class="btn btn-grad">Save</button>
+                  <button id="sigVendorClear" class="btn btn-ghost">Clear</button>
+                </div>
+                <div class="sig-preview">
+                  <div style="font-weight:800; margin:8px 0 6px">Saved preview</div>
+                  <img id="sigVendorImg" alt="Contractor signature" style="display:none" />
+                  <div id="sigVendorHint" style="color:var(--fg-soft); font-size:.95rem">no saved signature</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LEGAL -->
+          <div class="panel" id="legalPanel" style="margin-top:16px">
+            <h3 style="margin:0 0 8px; font-size:1.15rem; font-weight:900">Legal, IP, Change Control & Warranty</h3>
+            <ul>
+              <li><b>IP:</b> work‑for‑hire; all IP transfers to IRL upon payment.</li>
+              <li><b>NDA:</b> contractor may not share code/screens externally.</li>
+              <li><b>Change Requests:</b> written request → re‑estimate → signed before work.</li>
+              <li><b>Warranty:</b> 30 days; P1 fix &le; 24h, P2 &le; 3d.</li>
+              <li><b>Comms:</b> daily 15‑min standup; weekly demo; status doc updated daily.</li>
+            </ul>
+            <table style="width:100%; border-collapse:collapse; margin-top:10px">
+              <tr>
+                <td style="border:1px solid var(--mix-70); padding:8px"><b>Client (IRL):</b> Name / Title / Signature / Date</td>
+                <td style="border:1px solid var(--mix-70); padding:8px"><b>Contractor:</b> Name / Title / Signature / Date</td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Proof & Evidence -->
+          <div class="panel" id="proofPanel" style="margin-top:16px">
+            <h3 style="margin:0 0 10px; font-size:1.15rem; font-weight:900">Proof & Evidence</h3>
+            <p class="small" style="margin:0 0 12px; color:var(--fg-soft)">
+              attach <strong>one video (required)</strong> and any photos as proof. this UI stores local copies for your review; the contractor must also upload proofs to
+              <code>POST /v1/proofs</code> so completion can be verified and paid.
+            </p>
+
+            <div class="proof-form">
+              <!-- left: form -->
+              <div class="field">
+                <label for="proofFeature">feature</label>
+                <div class="select">
+                  <select id="proofFeature" aria-label="Choose feature"></select>
+                </div>
+
+                <label>video (required)</label>
+                <div id="videoDrop" class="dropzone" tabindex="0" role="button" aria-label="Upload video">
+                  <input type="file" id="proofVideo" accept="video/*" />
+                  <div class="dz-hint">drop a video here or click to upload</div>
+                </div>
+
+                <label>photos (optional)</label>
+                <div id="photosDrop" class="dropzone" tabindex="0" role="button" aria-label="Upload photos">
+                  <input type="file" id="proofPhotos" accept="image/*" multiple />
+                  <div class="dz-hint">drop screenshots/photos or click to upload</div>
+                </div>
+
+                <label for="proofNotes">notes (optional)</label>
+                <textarea id="proofNotes" class="notearea" placeholder="what should reviewers know? edge cases covered, constraints, etc."></textarea>
+
+                <div class="proof-actions">
+                  <button id="proofSubmit" class="btn btn-grad" disabled>Submit Proof & Mark Complete</button>
+                  <button id="proofClear" class="btn btn-ghost">Clear Selection</button>
+                </div>
+              </div>
+
+              <!-- right: live preview -->
+              <div class="field">
+                <label>preview</label>
+                <div class="preview">
+                  <div style="font-weight:800; margin-bottom:8px">video</div>
+                  <video id="previewVideo" controls style="display:none"></video>
+                  <div id="noVideoHint" style="color:var(--fg-soft); font-size:.95rem">no video selected</div>
+
+                  <div style="font-weight:800; margin:12px 0 6px">photos</div>
+                  <div id="previewPhotos" class="photos-grid"></div>
+                  <div id="noPhotosHint" style="color:var(--fg-soft); font-size:.95rem">no photos selected</div>
+
+                  <div style="font-weight:800; margin:12px 0 6px">notes</div>
+                  <div id="previewNotes" style="color:var(--fg-soft); font-size:.95rem">no notes</div>
+                </div>
+              </div>
+            </div>
+
+            <h4 class="proofs-title">Your Proofs</h4>
+            <div id="proofsGrid" class="waffle"></div>
+          </div>
+
+          <div class="panel" style="margin-top:16px">
+            <h3 style="margin:0 0 6px; font-size:1.15rem; font-weight:900">References</h3>
+            <div id="refsGrid"></div>
+          </div>
+
+          <div class="strip" style="margin-top:var(--space-8); display:flex; justify-content:space-between">
+            <span>built for the IRL early build — keep this page as the single source of truth.</span>
+            <span id="year"></span>
+          </div>
+        </section>
+      </section>
+
+      <!-- pager (bottom) -->
+      <nav class="pager reveal" aria-label="Page navigation">
+        <button class="btn btn-ghost" data-prev>← Back</button>
+        <div class="page-indicator" aria-live="polite">Page <span class="pageNum">2</span> / 2</div>
+        <button class="btn btn-grad" data-next style="visibility:hidden">Next →</button>
+      </nav>
+    </div>
+  </main>
+
+  <!-- Fullscreen Overlay -->
+  <div id="fsOverlay" class="fs-overlay" role="dialog" aria-modal="true" aria-labelledby="fsTitle" hidden>
+    <div class="fs-card" id="fsCard">
+      <div class="fs-head">
+        <div id="fsIcon" class="icon-wrap" aria-hidden="true"></div>
+        <div id="fsTitle" class="fs-title">Title</div>
+        <div class="fs-actions">
+          <button id="fsFullscreen" class="icon-btn" title="Enter fullscreen (F)" aria-label="Enter fullscreen">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V4h5M3 15v5h5M16 4h5v5M21 15v5h-5"/></svg>
+          </button>
+          <button id="fsClose" class="icon-btn" title="Close (Esc)" aria-label="Close">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="fs-body" id="fsBody">
+        <!-- populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ====== DATA ====== */
+    const RAW_TLDR = `TLDR
+• daily IRL is a single GLOBAL push (08:00–18:00 school‑local). tapping opens a server‑authoritative 2‑minute window. if not posted: feed blurs. if posted: camera locked. feed = newest→oldest.
+• kill leaderboard & heat; use STREAKS (daily post increments; miss resets to 0).
+• notifications: in‑app inbox + push for follow_created & video_reaction_created. supports read/unread and 5‑min dedupe.
+• performance/offline: cold start <2.5s p75; jank <10% p90; offline queue with resumable uploads & backoff.
+• video: capture 1080p@30 h.264; ABR playback (480/720/1080); chunked resumable uploads. smooth scroll while uploading.
+• search & names: separate username/first/last; fuzzy search across all.
+• follow & counters: idempotent follow/unfollow; real‑time follower/following; unique views per viewerId+postId per 24h.
+• analytics: batch POST events (DAU/MAU, D1/D7/D30, growth, session frequency) to irl.alcax.com with schema + auth.
+• cleanup: remove leaderboard, trending, astrology; feed=home; search tab; faster onboarding; upload banners; gate with code "BOBA" (server‑enforced).
+• bottom line: Tier‑1 (daily IRL, video quality, perf/offline, notifications, follow/counters) must pass acceptance tests before payment.`;
+
+    const L = (label, href) => ({label, href});
+
+    const ITEMS = [
+      /* === Tier 1 === */
+      { id:"daily-irl", tier:1, order:1, title:"Daily IRL — Global Window",
+        action:`ONE global push per day between 08:00–18:00 in the SCHOOL’S TIME ZONE (server stores tz per schoolId). Tapping the push opens camera with a SERVER‑AUTHORITATIVE 120s countdown (GET /v1/irl/window → {startAt,endAt}). If user hasn’t posted: blur home feed and disable actions except record. If already posted: camera route returns 403 IRL_WINDOW_CONSUMED and UI shows 'already posted'. Feed is strictly newest→oldest.`,
+        bullets:[
+          "Single global push (08:00–18:00 school‑local)",
+          "Server‑authoritative 120s window",
+          "Blur feed until post submitted",
+          "Lock camera after posting",
+          "Feed sorted newest→oldest"
+        ],
+        summary:"Daily IRL moment behavior (global sync).",
+        icon:"timer", tags:["core","timed"], duration:"2–3d",
+        links:[ L("Daily IRL — Spec", "#TODO-daily-irl-spec"),
+                L("Daily IRL — UX Mock", "#TODO-daily-irl-ux") ] },
+
+      { id:"video-quality", tier:1, order:2, title:"Video Quality for Posts & Reactions",
+        action:`Capture 1080p@30 h.264 High; keyframe 2s; target 5–6 Mbps; audio AAC‑LC 44.1kHz. Upload resumable in 5–8MB chunks with exponential backoff. Playback via HLS (480/720/1080) with ABR. Scrolling remains smooth during concurrent uploads.`,
+        bullets:["High‑quality capture/upload/playback","Works offline cleanly","Smooth scrolling during uploads"],
+        summary:"Raise media to social‑grade.",
+        icon:"video", tags:["media","quality"], duration:"3–5d",
+        links:[ L("Video Quality Notes", "#TODO-video-quality-notes") ] },
+
+      { id:"performance", tier:1, order:3, title:"Optimize the Important Pages (Perf & Offline)",
+        action:`As you said Chirag, we need to ensure every page loads very fast even if hundreds of users are using the app at the same time or if they’re not connected to the internet.`,
+        bullets:["Fast loads under heavy usage","Graceful offline behavior","Caching, skeletons, pagination that scales"],
+        summary:"Speed + reliability baseline.",
+        icon:"gauge", tags:["non‑functional","quality"], duration:"2–3d",
+        links:[ L("Perf – A","#TODO-perf-a"),
+                L("Perf – B","#TODO-perf-b"),
+                L("Perf – C","#TODO-perf-c") ] },
+
+      { id:"notifications", tier:1, order:4, title:"Notifications & Notification Page",
+        action:`Inbox + push notifications for events: follow_created, video_reaction_created. 5‑minute duplicate suppression. Read/unread states persisted server‑side; cursor‑based pagination.`,
+        bullets:[
+          "Events: follow_created, video_reaction_created",
+          "Push + in‑app inbox with read/unread",
+          "5‑min dedupe window; stable cursors"
+        ],
+        summary:"Make notifications function end‑to‑end.",
+        icon:"bell", tags:["core"], duration:"1–2d",
+        links:[ L("Notifications Spec","#TODO-notifications-spec") ] },
+
+      { id:"follow", tier:1, order:5, title:"Follower/Following Count + Logic, Post Count, View Count",
+        action:`Follow is idempotent. Follow→button flips to Unfollow immediately (optimistic), server confirms and reconciles. Follower/following counters update in ~1s. Unique view count = one per viewerId per postId per 24h. Send follow notification on success.`,
+        bullets:[
+          "Idempotent follow/unfollow",
+          "Real‑time counters (~1s)",
+          "Unique views per viewerId+postId per 24h",
+          "Notify on follow"
+        ],
+        summary:"Social graph correctness.",
+        icon:"userPlus", tags:["social"], duration:"1–2d",
+        links:[ L("Follow/View Spec","#TODO-follow-view-spec") ] },
+
+      /* === Tier 2 === */
+      { id:"streaks", tier:2, order:6, title:"No Leaderboard or Heat → Use Streaks",
+        action:`Change: Hide the leaderboard page and remove the heat feature, instead we’re going to stick to using Streaks.
+
+What’s Streaks: Essentially, every day you post back to back, your streak goes up just like in Snapchat, but if you miss a day, then your streak restarts back to zero.`,
+        bullets:["Hide leaderboard","Remove heat feature","Daily streak increments; reset on miss"],
+        summary:"Simplify and reward consistency.",
+        icon:"flame", tags:["core","simplicity"], duration:"1–2d",
+        links:[ L("Streaks Spec","#TODO-streaks-spec") ] },
+
+      { id:"search", tier:2, order:7, title:"Smart Search + First/Last Name",
+        action:`Separate profile fields: username, firstName, lastName. Search endpoint performs fuzzy matching (typo‑tolerant) across all three with ranking by (exact > prefix > fuzzy), mutual‑follow boost, recent activity boost.`,
+        bullets:[
+          "Separate username / first / last fields",
+          "Fuzzy search across all three",
+          "Ranking: exact>prefix>fuzzy; social/activity boosts"
+        ],
+        summary:"Find people fast, correctly.",
+        icon:"search", tags:["search"], duration:"1–2d",
+        links:[ L("Search Spec","#TODO-search-spec") ] },
+
+      { id:"video-page", tier:2, order:8, title:"New Video Page View",
+        action:`New video page layout and change where captions get shown (as shown in the image).`,
+        bullets:["Apply new layout","Move captions per mock","Keep gestures working"],
+        summary:"Improve the content view.",
+        icon:"film", tags:["UI"], duration:"1–2d",
+        links:[ L("Layout Doc","https://docs.google.com/document/d/18njHZROkWPnC0ZLdBFCE2tOVSxfsMNw264s1hZTqCUU/edit?usp=sharing"),
+                L("Card Deck Code","#TODO-card-deck-code") ] },
+
+      { id:"analytics", tier:2, order:9, title:"Metrics to Send to Dashboard",
+        action:`Display these metrics as a dashboard to the irl.alcax.com website.
+Track DAU/MAU ratio, Retention (D1, D7, D30), Growth rate, Session Frequency (how long users spend on the app every time they visit).`,
+        bullets:["DAU/MAU","D1/D7/D30 retention","Growth rate","Session frequency"],
+        summary:"Operator/investor visibility.",
+        icon:"barChart3", tags:["analytics"], duration:"1–2d",
+        links:[ L("Metrics Spec","#TODO-metrics-spec") ] },
+
+      /* === Tier 3 === */
+      { id:"profile-page", tier:3, order:10, title:"Profile Pages",
+        action:`Profile pages:
+• sort posts from newest to oldest
+• get rid of saved posts page
+• make sure profile pages load fast`,
+        bullets:["Newest→oldest","Remove saved posts","Fast profile load"],
+        summary:"Cleaner, faster profiles.",
+        icon:"check", tags:["polish"], duration:"0.5–1d" },
+
+      { id:"remove-extras", tier:3, order:11, title:"Remove Extra Pages/Features",
+        action:`Easier Tasks:
+• Remove leaderboard and trending pages.
+• Remove astrology feature.`,
+        bullets:["Remove leaderboard","Remove trending","Remove astrology"],
+        summary:"Reduce distractions.",
+        icon:"broom", tags:["cleanup"], duration:"0.5–1d" },
+
+      { id:"feed-home-search-tab", tier:3, order:12, title:"Navigation Tweaks",
+        action:`Make the video feed the home page and the search page a separate icon.`,
+        bullets:["Feed = Home","Search = its own tab/icon"],
+        summary:"Logical IA for onboarding.",
+        icon:"check", tags:["ia"], duration:"0.5–1d" },
+
+      { id:"faster-onboarding", tier:3, order:13, title:"Speed Up Onboarding",
+        action:`Speed up onboarding screen load times.`,
+        bullets:["Faster bundles","Prefetch critical assets","Cache warmup"],
+        summary:"Reduce signup drop‑off.",
+        icon:"gauge", tags:["perf"], duration:"0.5–1d" },
+
+      { id:"upload-banners", tier:3, order:14, title:"Upload Feedback Banners",
+        action:`Show a banner after posting a reaction or IRL like "Successfully uploaded" or "Error".`,
+        bullets:["Success banner","Error banner","No double toasts"],
+        summary:"Clear feedback builds trust.",
+        icon:"check", tags:["polish"], duration:"0.5–1d" },
+
+      { id:"gate-boba", tier:3, order:15, title:"Access Gate 'BOBA'",
+        action:`Users need to enter the code BOBA.`,
+        bullets:["Gate sign‑in/sign‑up with code","Server‑enforced + rate‑limited","Admin override for testers"],
+        summary:"Controlled pilot access.",
+        icon:"lock", tags:["security"], duration:"0.5–1d" },
+
+      /* === Tier 4 === */
+      { id:"misc-ui", tier:4, order:16, title:"Miscellaneous UI Tweaks & Polishing",
+        action:`Minor visual or layout adjustments beyond the list above.`,
+        bullets:["Iconography nits","Microcopy polish","Contrast/spacing passes"],
+        summary:"Nice‑to‑haves after stability.",
+        icon:"film", tags:["polish"], duration:"—" },
+    ];
+
+    const TIER_LABEL = {
+      1: "Tier 1: Critical for Core Product (Highest Priority)",
+      2: "Tier 2: Important (Not Launch‑Blocking)",
+      3: "Tier 3: Cleanup & Polish (Lower Priority)",
+      4: "Tier 4: Post‑Launch Enhancements"
+    };
+
+    /* ===== Icons ===== */
+    const ICONS = {
+      timer:`<path d="M10 2h4"/><circle cx="12" cy="13" r="8"/><path d="M12 13l3-3"/>`,
+      video:`<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 10l6-3v10l-6-3z"/>`,
+      gauge:`<path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/>`,
+      bell:`<path d="M18 16H6l1-2V9a5 5 0 0 1 10 0v5l1 2z"/><path d="M9.5 18a2.5 2.5 0 0 0 5 0"/>`,
+      userPlus:`<circle cx="9" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 12 0"/><path d="M18 8h4M20 6v4"/>`,
+      flame:`<path d="M12 2c-2 3-6 6-6 10a6 6 0 1 0 12 0c0-4-4-7-6-10z"/>`,
+      search:`<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>`,
+      film:`<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M17 9h4M3 15h4M17 15h4"/>`,
+      barChart3:`<path d="M3 21V3"/><path d="M7 21V10"/><path d="M12 21V6"/><path d="M17 21V14"/><path d="M21 21V9"/>`,
+      check:`<circle cx="12" cy="12" r="9"/><path d="M8 12l2.5 2.5L16 9"/>`,
+      broom:`<path d="M3 17l6 4 2-4 4-10"/><path d="M15 3l6 6"/>`,
+      lock:`<rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>`,
+      link:`<path d="M10 13a5 5 0 0 1 0-7l1-1a5 5 0 0 1 7 7l-1 1"/><path d="M14 11a5 5 0 0 1 0 7l-1 1a5 5 0 0 1-7-7l1-1"/>`
+    };
+    const makeIcon = (n, cls='icon') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n]||''}</svg>`;
+
+    /* ===== State & Helpers ===== */
+    const D = id=>document.getElementById(id);
+    const prefersRM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const itemsRoot = D('itemsRoot'), refsGrid = D('refsGrid'), tldrPre = D('tldrPre');
+
+    let viewMode = (localStorage.getItem('irl_view') || 'grid'); // 'grid' | 'list'
+
+    const keyFor = id=>`irl_card_${id}`;
+    const getState = id=>{ try{ return JSON.parse(localStorage.getItem(keyFor(id))||'{}'); }catch{ return {}; } };
+    const setState = (id,obj)=>{ try{ localStorage.setItem(keyFor(id), JSON.stringify(obj)); }catch{} };
+
+    function etaLabel(d){ if(!d || d==='—') return 'ETA: TBD'; return `ETA: ${d.replace(/d$/,' days').replace(/–/g,'–')}`; }
+
+    function hostnameFrom(url){ try{ return new URL(url).hostname.replace(/^www\./,''); }catch{ return ''; } }
+    const linkCardHTML = (l)=>`
+      <a class="link-card" href="${l.href}" target="_blank" rel="noopener">
+        <div class="lc-icon">${makeIcon('link','icon-sm')}</div>
+        <div class="lc-main">
+          <div class="lc-label">${l.label}</div>
+          <div class="lc-host">${hostnameFrom(l.href)}</div>
+        </div>
+        <div class="lc-arrow">→</div>
+      </a>`;
+
+    /* ===== Render Items ===== */
+    function sortItems(){ return ITEMS.slice().sort((a,b)=> (a.tier - b.tier) || (a.order - b.order)); }
+    function sectionTitleHTML(tier){ return `<h3 class="section-title reveal">${TIER_LABEL[tier]}</h3>`; }
+    function gridCardHTML(item){
+      const tags = (item.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
+      return `
+      <div class="tile" data-id="${item.id}">
+        <div class="face">
+          <div style="display:flex; gap:12px; align-items:center">
+            <div class="icon-wrap">${makeIcon(item.icon)}</div>
+            <div style="min-width:0; flex:1">
+              <div class="title">${item.title}</div>
+              <div class="meta">
+                <span class="eta">${makeIcon('timer','icon-sm')} ${etaLabel(item.duration)}</span>
+                <span class="pill done-pill" style="display:none">Done</span>
+              </div>
+            </div>
+          </div>
+          <div style="color:var(--fg-soft); font-size:.95rem">
+            <strong>Action:</strong> <span class="clamp-2">${item.action.replace(/\n/g,'<br>')}</span>
+          </div>
+          <div class="tags">${tags}</div>
+          <div class="tile-hint" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V4h5M3 15v5h5M16 4h5v5M21 15v5h-5"/></svg>
+            tap to expand
+          </div>
+        </div>
+      </div>`;
+    }
+    function listCardHTML(item){
+      return `
+      <div class="tile list" data-id="${item.id}">
+        <div class="icon-wrap">${makeIcon(item.icon)}</div>
+        <div class="face">
+          <div class="title">${item.title}</div>
+          <div class="meta">
+            <span class="eta">${makeIcon('timer','icon-sm')} ${etaLabel(item.duration)}</span>
+            <span class="pill done-pill" style="display:none">Done</span>
+          </div>
+          <div style="color:var(--fg-soft); font-size:.95rem"><strong>Action:</strong> <span class="clamp-2">${item.action.replace(/\n/g,'<br>')}</span></div>
+        </div>
+        <div class="actions">
+          <button class="expand-btn btn btn-ghost" data-id="${item.id}" title="Open details">Open</button>
+        </div>
+      </div>`;
+    }
+
+    function renderItems(){
+      const sorted = sortItems();
+      const groups = new Map();
+      sorted.forEach(it => { if(!groups.has(it.tier)) groups.set(it.tier, []); groups.get(it.tier).push(it); });
+
+      let html = '';
+      groups.forEach((list, tier)=>{
+        html += sectionTitleHTML(tier);
+        if(viewMode === 'grid'){ html += `<div class="waffle">${list.map(gridCardHTML).join('')}</div>`; }
+        else{ html += `<div class="list">${list.map(listCardHTML).join('')}</div>`; }
+      });
+      itemsRoot.innerHTML = html;
+
+      if(viewMode === 'grid'){ bindTileOpenOverlay(); bindHover3D(); }
+      else { bindExpandHandlers(); }
+      applyCompletedFromState();
+      revealScan();
+    }
+
+    function bindTileOpenOverlay(){
+      document.getElementById('itemsRoot').querySelectorAll('.waffle .tile').forEach(tile=>{
+        const handler = (e)=>{
+          if(e.target.closest('a, button, input, select, textarea, label, video')) return;
+          openOverlayById(tile.dataset.id);
+        };
+        tile.addEventListener('click', handler);
+      });
+    }
+    function bindExpandHandlers(){
+      itemsRoot.querySelectorAll('.expand-btn').forEach(btn=>{
+        btn.onclick = (e)=>{ ripple(e); openOverlayById(btn.dataset.id); };
+      });
+    }
+
+    /* ===== Progress ===== */
+    let _lastPct = 0;
+    function markCardDone(id,on){
+      const tile = itemsRoot.querySelector(`[data-id="${id}"]`); if(!tile) return;
+      tile.classList.toggle('done', !!on);
+      const pill = tile.querySelector('.done-pill'); if(pill) pill.style.display = on ? 'inline-flex' : 'none';
+      if(on && !prefersRM) confettiBurst();
+    }
+    function getTotals(){ const total=ITEMS.length; let done=0; for(const it of ITEMS){ if(getState(it.id).completed) done++; } return {done,total,pct: total?Math.round(done/total*100):0}; }
+    function updateProgressWidget(just=false){
+      const {done,total,pct} = getTotals();
+      const track = D('progressTrack'); const fill = D('progressBar'); const dot = D('progressEnd');
+      if(track && fill){
+        track.style.setProperty('--pct', pct);
+        track.setAttribute('aria-valuenow', String(pct));
+        fill.style.width = pct+'%';
+        track.classList.toggle('active', pct>0 && pct<100);
+        if(dot){ dot.style.opacity = pct>0 ? '1' : '0'; dot.style.left = `calc(${pct}% )`; }
+      }
+      D('progressText').textContent = `${pct}% • ${done}/${total}`;
+      const inline = D('progressTextInline'); if(inline) inline.textContent = `${done}/${total} shipped`;
+
+      if(pct > _lastPct && !prefersRM){ D('progressPill')?.classList.add('pulse'); setTimeout(()=> D('progressPill')?.classList.remove('pulse'), 720); }
+      _lastPct = pct;
+
+      if(just && pct===100 && localStorage.getItem('irl_progress_celebrated')!=='1'){
+        confettiBurst(); localStorage.setItem('irl_progress_celebrated','1'); toast('all features done. no excuses. ✅');
+      }
+      if(pct<100) localStorage.setItem('irl_progress_celebrated','0');
+    }
+    function applyCompletedFromState(){
+      for(const {id} of ITEMS){ const st = getState(id); markCardDone(id, !!st.completed); }
+      updateProgressWidget();
+    }
+
+    /* ===== IndexedDB (v4) for proofs + signatures ===== */
+    let dbPromise=null;
+    function openDB(){
+      if(dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve)=>{
+        const req = indexedDB.open('irl_proofs', 4);
+        req.onupgradeneeded = (e)=>{
+          const db = e.target.result;
+          if(!db.objectStoreNames.contains('proofs')) db.createObjectStore('proofs'); // legacy
+          if(!db.objectStoreNames.contains('videos')) db.createObjectStore('videos');
+          if(!db.objectStoreNames.contains('photos')) db.createObjectStore('photos');
+          if(!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+          if(!db.objectStoreNames.contains('signatures')) db.createObjectStore('signatures');
+        };
+        req.onsuccess = ()=> resolve(req.result);
+        req.onerror = ()=> resolve(null);
+      });
+      return dbPromise;
+    }
+    async function saveVideo(id, file){
+      const db=await openDB(); if(!db){ toast('storage unavailable ❌'); return false; }
+      return new Promise(ok=>{
+        const tx=db.transaction('videos','readwrite'); tx.objectStore('videos').put(file,id);
+        tx.oncomplete=()=>ok(true); tx.onerror=()=>ok(false);
+      });
+    }
+    async function loadVideo(id){
+      const db=await openDB(); if(!db) return null;
+      let res = await new Promise(ok=>{
+        const tx=db.transaction('videos','readonly'); const q=tx.objectStore('videos').get(id);
+        q.onsuccess=()=>ok(q.result||null); q.onerror=()=>ok(null);
+      });
+      if(res) return res;
+      res = await new Promise(ok=>{
+        const tx=db.transaction('proofs','readonly'); const q=tx.objectStore('proofs').get(id);
+        q.onsuccess=()=>ok(q.result||null); q.onerror=()=>ok(null);
+      });
+      return res;
+    }
+    async function savePhotos(id, files){
+      const db=await openDB(); if(!db) return false;
+      const arr = Array.from(files||[]);
+      return new Promise(ok=>{
+        const tx=db.transaction('photos','readwrite'); tx.objectStore('photos').put({files:arr, ts:Date.now()},id);
+        tx.oncomplete=()=>ok(true); tx.onerror=()=>ok(false);
+      });
+    }
+    async function loadPhotos(id){
+      const db=await openDB(); if(!db) return [];
+      return new Promise(ok=>{
+        const tx=db.transaction('photos','readonly'); const q=tx.objectStore('photos').get(id);
+        q.onsuccess=()=>ok((q.result && q.result.files) || []); q.onerror=()=>ok([]);
+      });
+    }
+    async function saveMeta(id, meta){
+      const db=await openDB(); if(!db) return false;
+      return new Promise(ok=>{
+        const tx=db.transaction('meta','readwrite'); tx.objectStore('meta').put(meta,id);
+        tx.oncomplete=()=>ok(true); tx.onerror=()=>ok(false);
+      });
+    }
+    async function loadMeta(id){
+      const db=await openDB(); if(!db) return null;
+      return new Promise(ok=>{
+        const tx=db.transaction('meta','readonly'); const q=tx.objectStore('meta').get(id);
+        q.onsuccess=()=>ok(q.result||null); q.onerror=()=>ok(null);
+      });
+    }
+    async function listKeys(store){
+      const db=await openDB(); if(!db) return [];
+      return new Promise(ok=>{
+        const tx=db.transaction(store,'readonly'); const os=tx.objectStore(store);
+        const req=os.openCursor(); const ids=[];
+        req.onsuccess=(e)=>{ const c=e.target.result; if(c){ ids.push(c.key); c.continue(); } else ok(ids); };
+        req.onerror=()=>ok(ids);
+      });
+    }
+    async function listAllProofIds(){
+      const [v, p, m] = await Promise.all([listKeys('videos'), listKeys('photos'), listKeys('meta')]);
+      return Array.from(new Set([...(v||[]), ...(p||[]), ...(m||[])]));
+    }
+    async function deleteProof(id){
+      const db=await openDB(); if(!db) return false;
+      return new Promise(ok=>{
+        const tx=db.transaction(['videos','photos','meta'],'readwrite');
+        tx.objectStore('videos').delete(id);
+        tx.objectStore('photos').delete(id);
+        tx.objectStore('meta').delete(id);
+        tx.oncomplete=()=>ok(true); tx.onerror=()=>ok(false);
+      });
+    }
+
+    /* ===== Signatures store ===== */
+    async function saveSignature(key, blob){
+      const db=await openDB(); if(!db) return false;
+      return new Promise(ok=>{
+        const tx=db.transaction('signatures','readwrite');
+        tx.objectStore('signatures').put({blob, ts: Date.now()}, key);
+        tx.oncomplete=()=>ok(true); tx.onerror=()=>ok(false);
+      });
+    }
+    async function loadSignature(key){
+      const db=await openDB(); if(!db) return null;
+      return new Promise(ok=>{
+        const tx=db.transaction('signatures','readonly');
+        const q=tx.objectStore('signatures').get(key);
+        q.onsuccess=()=>ok(q.result||null); q.onerror=()=>ok(null);
+      });
+    }
+
+    /* ===== Object URL management ===== */
+    const LIVE_URLS = new Set();
+    function makeURL(blob){ const u = URL.createObjectURL(blob); try{ LIVE_URLS.add(u); }catch{} return u; }
+    window.addEventListener('beforeunload', ()=>{ LIVE_URLS.forEach(u=>{ try{ URL.revokeObjectURL(u); }catch{} }); LIVE_URLS.clear(); });
+
+    /* ===== Proof Panel Logic ===== */
+    const proofFeature = D('proofFeature'), proofVideo = D('proofVideo'), proofPhotos = D('proofPhotos'), proofNotes = D('proofNotes');
+    const videoDrop = D('videoDrop'), photosDrop = D('photosDrop');
+    const previewVideo = D('previewVideo'), previewPhotos = D('previewPhotos');
+    const noVideoHint = D('noVideoHint'), noPhotosHint = D('noPhotosHint'), previewNotes = D('previewNotes');
+    const proofSubmit = D('proofSubmit'), proofClear = D('proofClear'), proofsGrid = D('proofsGrid');
+
+    let selectedId = '', selectedVideoFile = null, selectedPhotoFiles = [];
+
+    function renderFeatureSelect(){
+      const byTier = new Map();
+      sortItems().forEach(it=>{ if(!byTier.has(it.tier)) byTier.set(it.tier, []); byTier.get(it.tier).push(it); });
+      let html='';
+      byTier.forEach((list,tier)=>{
+        html += `<optgroup label="${TIER_LABEL[tier]}">`;
+        list.forEach(it=>{ html += `<option value="${it.id}">${it.title}</option>`; });
+        html += `</optgroup>`;
+      });
+      proofFeature.innerHTML = `<option value="" disabled selected>Select feature…</option>` + html;
+    }
+    function updateSubmitState(){ proofSubmit.disabled = !(selectedId && selectedVideoFile); }
+    function clearProofForm(){
+      selectedId=''; proofFeature.value='';
+      selectedVideoFile=null; proofVideo.value=''; previewVideo.style.display='none'; previewVideo.removeAttribute('src'); noVideoHint.style.display='';
+      selectedPhotoFiles=[]; proofPhotos.value=''; previewPhotos.innerHTML=''; noPhotosHint.style.display='';
+      proofNotes.value=''; previewNotes.textContent='no notes';
+      updateSubmitState();
+    }
+    function renderPreviews(){
+      if(selectedVideoFile){
+        const url = makeURL(selectedVideoFile);
+        previewVideo.src = url; previewVideo.style.display='block'; noVideoHint.style.display='none';
+      } else { previewVideo.style.display='none'; noVideoHint.style.display=''; }
+      if(selectedPhotoFiles.length){
+        noPhotosHint.style.display='none';
+        previewPhotos.innerHTML = '';
+        selectedPhotoFiles.forEach(f=>{
+          const img = new Image(); img.alt = f.name; img.src = makeURL(f); previewPhotos.appendChild(img);
+        });
+      } else { previewPhotos.innerHTML=''; noPhotosHint.style.display=''; }
+      previewNotes.textContent = (proofNotes.value||'').trim() || 'no notes';
+      updateSubmitState();
+    }
+    function wireDrop(zone, onFiles){
+      zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.classList.add('dragover'); });
+      zone.addEventListener('dragleave', ()=> zone.classList.remove('dragover'));
+      zone.addEventListener('drop', e=>{
+        e.preventDefault(); zone.classList.remove('dragover');
+        if(e.dataTransfer && e.dataTransfer.files) onFiles(e.dataTransfer.files);
+      });
+      zone.addEventListener('click', ()=> zone.querySelector('input')?.click());
+      zone.addEventListener('keydown', (e)=>{ if(e.key==='Enter' || e.key===' ') { e.preventDefault(); zone.click(); } });
+    }
+
+    proofFeature.onchange = ()=>{ selectedId = proofFeature.value; updateSubmitState(); };
+    proofVideo.onchange = ()=>{ const f=proofVideo.files?.[0]; selectedVideoFile = f && f.type.startsWith('video/') ? f : null; if(!selectedVideoFile){ if(f){ toast('please choose a video file ❌'); } proofVideo.value=''; } renderPreviews(); };
+    proofPhotos.onchange = ()=>{ const all = Array.from(proofPhotos.files||[]).filter(f=>f.type.startsWith('image/')); selectedPhotoFiles = all; renderPreviews(); };
+    proofNotes.addEventListener('input', renderPreviews);
+
+    wireDrop(videoDrop, (files)=>{ const f=files[0]; selectedVideoFile = f && f.type.startsWith('video/') ? f : null; if(!selectedVideoFile){ toast('please drop a video file ❌'); } renderPreviews(); });
+    wireDrop(photosDrop, (files)=>{ const imgs = Array.from(files||[]).filter(f=>f.type.startsWith('image/')); selectedPhotoFiles = imgs; renderPreviews(); });
+
+    proofClear.onclick = (e)=>{ ripple(e); clearProofForm(); };
+
+    proofSubmit.onclick = async (e)=>{
+      ripple(e);
+      if(!(selectedId && selectedVideoFile)){ toast('select a feature and add a video ❌'); return; }
+      const vOK = await saveVideo(selectedId, selectedVideoFile);
+      if(!vOK){ toast('could not save video ❌'); return; }
+      await savePhotos(selectedId, selectedPhotoFiles);
+      const noteText = (proofNotes.value||'').trim();
+      await saveMeta(selectedId, { notes: noteText, ts: Date.now(), videoName: selectedVideoFile.name, photos: (selectedPhotoFiles||[]).map(f=>f.name) });
+
+      const st = getState(selectedId); const wasCompleted = !!st.completed;
+      st.hasVideo = true; st.fileName = selectedVideoFile.name; st.completed = true; st.completedAt = Date.now(); setState(selectedId, st);
+      markCardDone(selectedId, true);
+      updateSubmitState();
+      updateProgressWidget(!wasCompleted);
+      toast('proof saved & feature marked complete ✅');
+      clearProofForm();
+      await refreshProofsGrid();
+    };
+
+    async function refreshProofsGrid(){
+      const finalIds = await listAllProofIds();
+      proofsGrid.innerHTML = '';
+      for(const id of finalIds){
+        const item = ITEMS.find(x=>x.id===id);
+        const [video, photos, meta] = await Promise.all([loadVideo(id), loadPhotos(id), loadMeta(id)]);
+        const st = getState(id);
+        if(video && (!st.completed || !st.hasVideo)){
+          st.hasVideo = true; st.completed = true; st.fileName = st.fileName || (video && video.name) || 'video'; setState(id, st);
+          markCardDone(id, true);
+        }
+        const vURL = video ? makeURL(video) : '';
+        const wrapper = document.createElement('div');
+        wrapper.className = 'tile proof-card';
+        wrapper.innerHTML = `
+          <div class="face">
+            <div class="title">${item ? item.title : id}</div>
+            <div class="meta"><span class="eta">${makeIcon('timer','icon-sm')} Submitted ${(meta&&meta.ts)? new Date(meta.ts).toLocaleDateString(): new Date().toLocaleDateString()}</span></div>
+            ${ vURL ? `<video src="${vURL}" controls></video>` : `<div style="color:var(--fg-soft)">no video found</div>` }
+            ${ (photos&&photos.length) ? `<div class="thumbs"></div>` : '' }
+            ${ (meta && meta.notes) ? `<div class="note"><strong>Notes:</strong> ${meta.notes}</div>` : '' }
+            <div class="actions" style="margin-top:8px">
+              <button class="btn btn-ghost" data-remove="${id}">Remove Proof</button>
+            </div>
+          </div>`;
+        if(photos && photos.length){
+          const thumbs = wrapper.querySelector('.thumbs');
+          photos.slice(0, 24).forEach(ph=>{
+            const img = new Image(); img.alt = 'photo'; img.src = makeURL(ph); thumbs.appendChild(img);
+          });
+        }
+        proofsGrid.appendChild(wrapper);
+      }
+      proofsGrid.querySelectorAll('[data-remove]').forEach(btn=>{
+        btn.onclick = async (e)=>{
+          ripple(e);
+          const id = btn.getAttribute('data-remove');
+          if(!confirm('Remove proof for this feature? This will uncheck it.')) return;
+          const ok = await deleteProof(id);
+          if(ok){
+            const st = getState(id); st.hasVideo=false; st.completed=false; setState(id, st);
+            markCardDone(id, false);
+            updateProgressWidget();
+            await refreshProofsGrid();
+            toast('proof removed ❌');
+          } else { toast('failed to remove proof ⚠️'); }
+        };
+      });
+    }
+
+    /* ===== Signature pad logic ===== */
+    function setupSigPad({canvasId, imgId, hintId, saveBtnId, clearBtnId, key}){
+      const canvas = D(canvasId);
+      const ctx = canvas.getContext('2d');
+      let drawing = false, last = null, dirty = false;
+
+      function scaleCanvas(){
+        const dpr = Math.max(window.devicePixelRatio || 1, 1);
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.lineWidth = 2.2; ctx.strokeStyle = '#111827';
+        // don't clear preview; only reset visible drawing area
+        ctx.clearRect(0,0,rect.width,rect.height);
+        dirty = false;
+      }
+
+      // initial scale + on resize
+      scaleCanvas();
+      window.addEventListener('resize', scaleCanvas);
+
+      function getPos(e){
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX ?? e.touches?.[0]?.clientX) - rect.left;
+        const y = (e.clientY ?? e.touches?.[0]?.clientY) - rect.top;
+        return {x, y};
+      }
+
+      canvas.addEventListener('pointerdown', (e)=>{ e.preventDefault(); drawing = true; last = getPos(e); });
+      canvas.addEventListener('pointermove', (e)=>{ if(!drawing) return; e.preventDefault(); const p = getPos(e);
+        ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; dirty = true; });
+      window.addEventListener('pointerup', ()=>{ drawing = false; });
+
+      D(clearBtnId).onclick = (e)=>{ ripple(e); const r = canvas.getBoundingClientRect(); ctx.clearRect(0,0,r.width,r.height); dirty = false; toast('cleared ✨'); };
+
+      D(saveBtnId).onclick = async (e)=>{
+        ripple(e);
+        if(!dirty){ toast('draw your signature first ✍️'); return; }
+        canvas.toBlob(async (blob)=>{
+          if(!blob){ toast('failed to capture signature ❌'); return; }
+          const ok = await saveSignature(key, blob);
+          if(ok){
+            const url = makeURL(blob);
+            const img = D(imgId), hint = D(hintId);
+            img.src = url; img.style.display = 'block'; hint.style.display = 'none';
+            toast('signature saved ✅');
+          } else {
+            toast('could not save signature ❌');
+          }
+        }, 'image/png');
+      };
+
+      async function loadPreview(){
+        const rec = await loadSignature(key);
+        const img = D(imgId), hint = D(hintId);
+        if(rec && rec.blob){
+          const url = makeURL(rec.blob);
+          img.src = url; img.style.display = 'block'; hint.style.display = 'none';
+        } else {
+          img.removeAttribute('src'); img.style.display = 'none'; hint.style.display = '';
+        }
+      }
+
+      return { loadPreview };
+    }
+
+    /* ===== Styling / UX niceties ===== */
+    const pointerGlow = D('pointer-glow'), cursor = D('cursor'), headerEl = D('hdr'), aurora = D('aurora');
+    if(!prefersRM){
+      window.addEventListener('pointermove', (e)=>{
+        const x=e.clientX,y=e.clientY;
+        pointerGlow.style.setProperty('--x', x+'px'); pointerGlow.style.setProperty('--y', y+'px');
+        cursor.style.transform = `translate(${x-13}px, ${y-13}px)`;
+        const nx = (x / innerWidth) * 2 - 1;
+        const ny = (y / innerHeight) * 2 - 1;
+        document.documentElement.style.setProperty('--mx', nx.toFixed(3));
+        document.documentElement.style.setProperty('--my', ny.toFixed(3));
+      }, {passive:true});
+      window.addEventListener('scroll', ()=>{
+        headerEl.style.boxShadow = (window.scrollY>8) ? '0 6px 22px rgba(11,16,30,.12)' : 'none';
+        aurora.style.transform = `translate3d(0, ${-window.scrollY*0.04}px, 0)`;
+      }, {passive:true});
+    } else { pointerGlow.style.display='none'; cursor.style.display='none'; }
+
+    function bindHover3D(){
+      if(prefersRM) return;
+      itemsRoot.querySelectorAll('.waffle .tile').forEach(tile=>{
+        let raf=null;
+        function onMove(e){
+          const r=tile.getBoundingClientRect();
+          const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+          const rx=(0.5-y)*10, ry=(x-0.5)*12;
+          if(raf) cancelAnimationFrame(raf);
+          raf = requestAnimationFrame(()=>{ tile.style.setProperty('--rx', rx.toFixed(2)+'deg'); tile.style.setProperty('--ry', ry.toFixed(2)+'deg'); });
+        }
+        function reset(){ tile.style.setProperty('--rx','0deg'); tile.style.setProperty('--ry','0deg'); }
+        tile.addEventListener('pointermove', onMove);
+        tile.addEventListener('pointerleave', reset);
+      });
+    }
+
+    function revealScan(){
+      const io=new IntersectionObserver(es=>es.forEach(en=>{
+        if(en.isIntersecting){
+          en.target.classList.add('show'); io.unobserve(en.target);
+        }
+      }), {threshold:.12});
+      document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+      document.querySelectorAll('.section-title').forEach(el=> io.observe(el));
+    }
+
+    function ripple(e){
+      const tgt = e.currentTarget || e.target || this;
+      const r=document.createElement('span'); Object.assign(r.style,{position:'absolute',borderRadius:'999px',pointerEvents:'none',transform:'translate(-50%,-50%)',background:'rgba(244,63,94,.22)',left:(e.offsetX??(tgt.getBoundingClientRect().width/2))+'px',top:(e.offsetY??(tgt.getBoundingClientRect().height/2))+'px',width:'0px',height:'0px'});
+      tgt.appendChild(r); r.animate([{width:'0',height:'0',opacity:.5},{width:'420px',height:'420px',opacity:0}],{duration:560,easing:'ease-out'}).onfinish=()=>r.remove();
+    }
+    function toast(msg){
+      const t=document.createElement('div'); t.className='toast-msg'; t.textContent=msg; D('toast').appendChild(t);
+      requestAnimationFrame(()=> t.style.cssText='opacity:1; transform: translateY(0)'); setTimeout(()=>{ t.style.cssText='opacity:0; transform: translateY(8px)'; setTimeout(()=> t.remove(),300); }, 1800);
+    }
+    function confettiBurst(){
+      const c=document.createElement('canvas'); c.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:95'; document.body.appendChild(c);
+      const ctx=c.getContext('2d'); const w=c.width=innerWidth, h=c.height=innerHeight;
+      const colors=['#ff8fab','#f97316','#eab308','#22c55e','#06b6d4','#a78bfa','#ec4899'];
+      const flakes=Array.from({length:120},()=>({x:Math.random()*w,y:-20,vx:(Math.random()-0.5)*3,vy:2+Math.random()*3,size:5+Math.random()*6,rot:Math.random()*Math.PI,vr:(Math.random()-0.5)*0.2,color:colors[Math|Math.random()*colors.length],life:70+Math.random()*50}));
+      let frame=0;(function tick(){ frame++; ctx.clearRect(0,0,w,h); let alive=false;
+        for(const f of flakes){ if(f.life<=0) continue; alive=true; f.x+=f.vx; f.y+=f.vy; f.rot+=f.vr; f.life--;
+          ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.rot); ctx.fillStyle=f.color; ctx.fillRect(-f.size/2,-f.size/2,f.size,f.size*0.6); ctx.restore(); }
+        if(alive&&frame<160) requestAnimationFrame(tick); else { ctx.clearRect(0,0,w,h); c.remove(); }
+      })();
+    }
+
+    /* ===== View controls ===== */
+    const viewGridBtn = D('viewGrid'), viewListBtn = D('viewList');
+    function setView(mode){
+      viewMode = mode;
+      localStorage.setItem('irl_view', mode);
+      viewGridBtn.setAttribute('aria-pressed', String(mode==='grid'));
+      viewListBtn.setAttribute('aria-pressed', String(mode==='list'));
+      renderItems();
+    }
+    viewGridBtn.onclick = (e)=>{ ripple(e); setView('grid'); };
+    viewListBtn.onclick = (e)=>{ ripple(e); setView('list'); };
+
+    /* ===== Paging (Next / Back) ===== */
+    let currentPage = parseInt(localStorage.getItem('irl_page_idx')) || 1;
+    const totalPages = 2;
+    function setPage(n){
+      n = Math.max(1, Math.min(totalPages, n));
+      currentPage = n;
+      document.getElementById('page1').classList.toggle('active', n===1);
+      document.getElementById('page2').classList.toggle('active', n===2);
+      document.querySelectorAll('.pageNum').forEach(el=> el.textContent = String(n));
+      document.querySelectorAll('[data-prev]').forEach(btn=> btn.style.visibility = (n===1 ? 'hidden' : 'visible'));
+      document.querySelectorAll('[data-next]').forEach(btn=> btn.style.visibility = (n===totalPages ? 'hidden' : 'visible'));
+      try{ localStorage.setItem('irl_page_idx', String(n)); }catch{}
+      window.scrollTo({ top:0, behavior:'smooth' });
+      revealScan();
+    }
+    document.querySelectorAll('[data-prev]').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{ ripple(e); setPage(currentPage - 1); });
+    });
+    document.querySelectorAll('[data-next]').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{ ripple(e); setPage(currentPage + 1); });
+    });
+
+    /* ===== Overlay controls ===== */
+    const fsOverlay = D('fsOverlay'), fsTitle = D('fsTitle'), fsBody = D('fsBody'), fsIcon = D('fsIcon');
+    const fsClose = D('fsClose'), fsFullscreen = D('fsFullscreen'), fsCard = D('fsCard');
+    let overlayOpen = false;
+
+    function openOverlayById(id){
+      const item = ITEMS.find(x=>x.id===id); if(!item) return;
+      fsIcon.innerHTML = makeIcon(item.icon);
+      fsTitle.textContent = item.title;
+
+      const bullets = (item.bullets||[]).map(b=>`<li>${b}</li>`).join('');
+      const tags = (item.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('');
+      const links = (item.links||[]).map(linkCardHTML).join('');
+      const summary = item.summary ? `<div class="fs-sub">${item.summary}</div>` : '';
+      const linksBlock = links ? `<div><div style="font-weight:800; margin:4px 0 8px">references</div><div class="links-grid">${links}</div></div>` : '';
+
+      fsBody.innerHTML = `
+        ${summary}
+        <div class="fs-callout"><strong>Action:</strong> ${item.action.replace(/\n/g,'<br>')}</div>
+        ${bullets ? `<div><div style="font-weight:800; margin-bottom:6px">bullets</div><ul class="bullets">${bullets}</ul></div>` : ''}
+        ${tags ? `<div class="fs-tags">${tags}</div>` : ''}
+        ${linksBlock}
+        <div class="fs-cta">
+          <button class="btn btn-grad" id="fsProveBtn">Prove this feature</button>
+        </div>
+      `;
+
+      const proveBtn = D('fsProveBtn');
+      if(proveBtn){
+        proveBtn.onclick = ()=>{
+          closeOverlay();
+          setPage(2);
+          D('proofFeature').value = id;
+          selectedId = id;
+          document.getElementById('proofPanel').scrollIntoView({behavior:'smooth', block:'start'});
+          toast('selected feature in Proof panel ✅');
+        };
+      }
+
+      openOverlay();
+    }
+
+    function openTLDR(){
+      fsIcon.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>`;
+      fsTitle.textContent = 'Exact TLDR Text';
+      const safe = RAW_TLDR.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      fsBody.innerHTML = `
+        <pre class="fs-pre" style="white-space:pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: linear-gradient(180deg, rgba(255,255,255,.86), rgba(255,255,255,.72)); border:1px solid var(--mix-70); border-radius:12px; padding:12px; max-height:60vh; overflow:auto">${safe}</pre>
+        <div class="fs-cta">
+          <button class="btn btn-grad" id="copyTLDR">Copy TLDR</button>
+        </div>
+      `;
+      openOverlay();
+      const copyBtn = D('copyTLDR');
+      if(copyBtn){
+        copyBtn.onclick = (e)=>{
+          ripple(e);
+          (navigator.clipboard?.writeText(RAW_TLDR) || Promise.reject()).then(()=> toast('copied ✅'))
+          .catch(()=>{
+            const ta=document.createElement('textarea'); ta.value=RAW_TLDR; document.body.appendChild(ta); ta.select();
+            try{ document.execCommand('copy'); toast('copied ✅'); }catch{ toast('copy failed ❌'); } finally{ ta.remove(); }
+          });
+        };
+      }
+    }
+
+    function openOverlay(){
+      fsOverlay.hidden = false;
+      fsOverlay.classList.add('show');
+      document.body.classList.add('modal-open');
+      overlayOpen = true;
+      setTimeout(()=> fsClose.focus(), 10);
+    }
+    function closeOverlay(){
+      if(document.fullscreenElement) document.exitFullscreen?.();
+      fsOverlay.classList.remove('show');
+      fsOverlay.hidden = true;
+      document.body.classList.remove('modal-open');
+      overlayOpen = false;
+    }
+    fsClose.onclick = (e)=>{ ripple(e); closeOverlay(); };
+    fsFullscreen.onclick = (e)=>{ ripple(e); if(!document.fullscreenElement){ fsCard.requestFullscreen?.(); fsFullscreen.title = 'Exit fullscreen (F)'; } else { document.exitFullscreen?.(); fsFullscreen.title = 'Enter fullscreen (F)'; } };
+    D('tldrFullscreen').onclick = (e)=>{ ripple(e); openTLDR(); };
+
+    // keyboard: Esc to close, F to fullscreen, trap Tab focus inside
+    document.addEventListener('keydown', (e)=>{
+      if(overlayOpen) {
+        if(e.key === 'Escape'){ e.preventDefault(); closeOverlay(); }
+        if(e.key.toLowerCase() === 'f'){ e.preventDefault(); if(!document.fullscreenElement){ fsCard.requestFullscreen?.(); fsFullscreen.title = 'Exit fullscreen (F)'; } else { document.exitFullscreen?.(); fsFullscreen.title = 'Enter fullscreen (F)'; } }
+        if(e.key === 'Tab'){
+          const focusables = fsOverlay.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+          if(!focusables.length) return;
+          const first = focusables[0], last = focusables[focusables.length - 1];
+          if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+          else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+        }
+        return;
+      }
+      // paging keys (only when overlay closed and not typing)
+      const t = e.target && e.target.tagName;
+      if(t && /input|textarea|select/i.test(t)) return;
+      if(e.key === 'ArrowRight') setPage(currentPage + 1);
+      if(e.key === 'ArrowLeft') setPage(currentPage - 1);
+    });
+
+    fsOverlay.addEventListener('click', (e)=>{ if(e.target === fsOverlay) closeOverlay(); });
+
+    /* ===== References (pretty) ===== */
+    function renderReferences(){
+      const withLinks = sortItems().filter(i=>i.links && i.links.length);
+      const blocks = withLinks.map(it=>{
+        const cards = it.links.map(linkCardHTML).join('');
+        return `
+          <div class="tile">
+            <div class="face">
+              <div class="title" style="margin-bottom:6px">${it.title}</div>
+              <div class="links-grid">${cards}</div>
+            </div>
+          </div>`;
+      }).join('');
+      refsGrid.innerHTML = blocks || `<div style="color:var(--fg-soft)">no references yet</div>`;
+    }
+
+    /* ===== Boot re-hydration from DB ===== */
+    async function hydrateFromDBToState(){
+      const ids = await listKeys('videos'); // authoritative because video is required
+      ids.forEach(id=>{
+        const st = getState(id) || {};
+        if(!st.completed || !st.hasVideo){
+          st.hasVideo = true; st.completed = true; st.fileName = st.fileName || 'video';
+          setState(id, st);
+        }
+      });
+    }
+
+    /* ===== Init ===== */
+    D('updatedDate').textContent = new Date().toLocaleDateString(undefined, {year:'numeric', month:'long', day:'numeric'});
+    D('year').textContent = `© ${new Date().getFullYear()} IRL`;
+    const cd = document.getElementById('contractDate'); if(cd){ cd.textContent = new Date().toLocaleDateString(); }
+
+    function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+    function setBaseFont(px){ px=clamp(px,16,21); document.documentElement.style.fontSize=px+'px'; try{ localStorage.setItem('irl_font_px', String(px)); }catch{} }
+    D('sizeDown').onclick = (e)=>{ ripple(e); const cur=parseFloat(getComputedStyle(document.documentElement).fontSize)||18; setBaseFont(cur-1); };
+    D('sizeUp').onclick = (e)=>{ ripple(e); const cur=parseFloat(getComputedStyle(document.documentElement).fontSize)||18; setBaseFont(cur+1); };
+    const savedPx = parseFloat(localStorage.getItem('irl_font_px')); if(savedPx) document.documentElement.style.fontSize=savedPx+'px';
+
+    tldrPre.textContent = RAW_TLDR;
+
+    async function init(){
+      await openDB();
+      await hydrateFromDBToState();
+      setView(viewMode);
+      renderFeatureSelect();
+      clearProofForm();
+      await refreshProofsGrid();
+      renderReferences();
+      setPage(currentPage);
+
+      // init signature pads + load previews
+      const clientSig = setupSigPad({
+        canvasId:'sigClientCanvas', imgId:'sigClientImg', hintId:'sigClientHint',
+        saveBtnId:'sigClientSave', clearBtnId:'sigClientClear', key:'client'
+      });
+      const vendorSig = setupSigPad({
+        canvasId:'sigVendorCanvas', imgId:'sigVendorImg', hintId:'sigVendorHint',
+        saveBtnId:'sigVendorSave', clearBtnId:'sigVendorClear', key:'contractor'
+      });
+      await Promise.all([clientSig.loadPreview(), vendorSig.loadPreview()]);
+
+      // smoke checks
+      (function(){ const tests=[]; const push=(n,p)=>tests.push({n,ok:!!p});
+        push("Logo present", !!document.querySelector('.logo'));
+        push("Items rendered", !!itemsRoot.children.length);
+        push("Proof panel present", !!document.getElementById('proofPanel'));
+        push("Signatures panel present", !!document.getElementById('signaturesPanel'));
+        console.table(tests);
+      })();
+    }
+    init();
+  </script>
+</body>
+</html>
