@@ -534,19 +534,19 @@
     <!-- ===== App Previews rail (NEW) ===== -->
     <section class="app-previews reveal" aria-label="App previews">
       <div class="rail">
-        <a class="preview-card" target="_blank" rel="noopener" data-src-base="app_prev1" aria-label="Open preview 1">
+        <a class="preview-card" target="_blank" rel="noopener" data-src-base="app_prev1.PNG" aria-label="Open preview 1">
           <img alt="App preview 1" loading="lazy" decoding="async" />
           <span class="shine" aria-hidden="true"></span>
         </a>
-        <a class="preview-card" target="_blank" rel="noopener" data-src-base="app_prev2" aria-label="Open preview 2">
+        <a class="preview-card" target="_blank" rel="noopener" data-src-base="app_prev2.PNG" aria-label="Open preview 2">
           <img alt="App preview 2" loading="lazy" decoding="async" />
           <span class="shine" aria-hidden="true"></span>
         </a>
-        <a class="preview-card" target="_blank" rel="noopener" data-src-base="app_prev3" aria-label="Open preview 3">
+        <a class="preview-card" target="_blank" rel="noopener" data-src-base="app_prev3.PNG" aria-label="Open preview 3">
           <img alt="App preview 3" loading="lazy" decoding="async" />
           <span class="shine" aria-hidden="true"></span>
         </a>
-        <a class="preview-card" target="_blank" rel="noopener" data-src-base="app_prev4" aria-label="Open preview 4">
+        <a class="preview-card" target="_blank" rel="noopener" data-src-base="app_prev4.PNG" aria-label="Open preview 4">
           <img alt="App preview 4" loading="lazy" decoding="async" />
           <span class="shine" aria-hidden="true"></span>
         </a>
@@ -2018,7 +2018,7 @@
 
     /* ===== App Preview image auto-resolve (NEW) ===== */
     function setPreviewSources(){
-      const EXTS = ['.webp','.png','.jpg','.jpeg'];
+      const EXTS = ['.PNG','.png','.webp','.jpg','.jpeg'];
       document.querySelectorAll('.preview-card').forEach(card=>{
         const base = card.getAttribute('data-src-base');
         const img = card.querySelector('img');
